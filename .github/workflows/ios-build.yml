@@ -17,8 +17,8 @@ permissions:
 
 jobs:
   build-ipa:
-    name: VEXAR.ipa bauen (macOS, ohne Signatur)
-    runs-on: macos-latest
+    name: VEXAR.ipa bauen (macOS Intel, ohne Signatur)
+    runs-on: macos-15-intel
     timeout-minutes: 30
 
     steps:

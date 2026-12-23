@@ -13,7 +13,7 @@ on:
       - '.github/workflows/ios-build.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-ipa:
@@ -53,3 +53,16 @@ jobs:
           path: ios/build/VEXAR.ipa
           if-no-files-found: error
           retention-days: 30
+
+      - name: AltStore-Release aktualisieren
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view altstore --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create altstore --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "VEXAR für AltStore" --latest=false \
+              --notes "VEXAR.ipa (nicht signiert) und AltStore-Quelle altstore.json. AltStore signiert die App mit deiner Apple ID."
+          gh release upload altstore ios/build/VEXAR.ipa --repo "$GITHUB_REPOSITORY" --clobber
+          python3 ios/make_altstore_source.py "$(stat -f%z ios/build/VEXAR.ipa)" "$(date -u +%Y-%m-%d)" > "$RUNNER_TEMP/altstore.json"
+          gh release upload altstore "$RUNNER_TEMP/altstore.json" --repo "$GITHUB_REPOSITORY" --clobber
+          echo "AltStore-Quelle: https://github.com/$GITHUB_REPOSITORY/releases/download/altstore/altstore.json"

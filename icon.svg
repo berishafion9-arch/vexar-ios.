@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#04120a"/>
+  <circle cx="256" cy="256" r="190" fill="none" stroke="#45f07a" stroke-width="8" opacity="0.5"/>
+  <polygon points="80,130 176,130 256,350 336,130 432,130 256,460" fill="#cfd9d4" stroke="#45f07a" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M186 140 L162 60 L212 104 L236 52 L256 40 L276 52 L300 104 L350 60 L326 140 Z" fill="#e8efec" stroke="#0a140e" stroke-width="8"/>
+  <text x="256" y="316" text-anchor="middle" font-family="'Arial Black',sans-serif" font-weight="900" font-style="italic" font-size="92" fill="#f4f8f6" stroke="#04120a" stroke-width="10" paint-order="stroke">VEXAR</text>
+</svg>

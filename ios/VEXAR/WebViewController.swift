@@ -3,7 +3,7 @@ import WebKit
 
 /* VEXAR — iOS-Hülle.
  * Zeigt die unveränderte Web-App aus dem Bundle-Ordner "public" über das eigene Schema
- * x3ride://localhost/ an (damit fetch, localStorage und relative Pfade funktionieren).
+ * vexar://localhost/ an (damit fetch, localStorage und relative Pfade funktionieren).
  * Bridge.js wird vor den Seitenskripten injiziert und verbindet navigator.bluetooth
  * mit der nativen CoreBluetooth-Brücke (BleBridge).
  */
@@ -17,10 +17,10 @@ final class WebViewController: UIViewController {
         view.backgroundColor = bg
 
         let config = WKWebViewConfiguration()
-        config.setURLSchemeHandler(self, forURLScheme: "x3ride")
+        config.setURLSchemeHandler(self, forURLScheme: "vexar")
 
         let ucc = WKUserContentController()
-        ucc.add(bridge, name: "x3ride")
+        ucc.add(bridge, name: "vexar")
         if let url = Bundle.main.url(forResource: "Bridge", withExtension: "js"),
            let js = try? String(contentsOf: url, encoding: .utf8) {
             ucc.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
@@ -49,7 +49,7 @@ final class WebViewController: UIViewController {
             bridge?.emit(name, data)
         }
 
-        if let url = URL(string: "x3ride://localhost/index.html") {
+        if let url = URL(string: "vexar://localhost/index.html") {
             webView.load(URLRequest(url: url))
         }
     }
@@ -62,14 +62,14 @@ final class WebViewController: UIViewController {
 extension WebViewController: WKURLSchemeHandler {
     func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {
         guard let url = urlSchemeTask.request.url else {
-            urlSchemeTask.didFailWithError(NSError(domain: "x3ride", code: 400))
+            urlSchemeTask.didFailWithError(NSError(domain: "vexar", code: 400))
             return
         }
         var path = url.path
         if path.isEmpty || path == "/" { path = "/index.html" }
         let rel = String(path.drop(while: { $0 == "/" }))
         guard let root = Bundle.main.resourceURL?.appendingPathComponent("public", isDirectory: true).standardizedFileURL else {
-            urlSchemeTask.didFailWithError(NSError(domain: "x3ride", code: 500))
+            urlSchemeTask.didFailWithError(NSError(domain: "vexar", code: 500))
             return
         }
         let target = root.appendingPathComponent(rel).standardizedFileURL
@@ -80,7 +80,7 @@ extension WebViewController: WKURLSchemeHandler {
                 urlSchemeTask.didReceive(Data("Nicht gefunden".utf8))
                 urlSchemeTask.didFinish()
             } else {
-                urlSchemeTask.didFailWithError(NSError(domain: "x3ride", code: 404))
+                urlSchemeTask.didFailWithError(NSError(domain: "vexar", code: 404))
             }
             return
         }
@@ -90,7 +90,7 @@ extension WebViewController: WKURLSchemeHandler {
             "Cache-Control": "no-cache"
         ]
         guard let resp = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: headers) else {
-            urlSchemeTask.didFailWithError(NSError(domain: "x3ride", code: 500))
+            urlSchemeTask.didFailWithError(NSError(domain: "vexar", code: 500))
             return
         }
         urlSchemeTask.didReceive(resp)
@@ -126,7 +126,7 @@ extension WebViewController: WKNavigationDelegate {
             decisionHandler(.allow)
             return
         }
-        if url.scheme == "x3ride" || url.scheme == "blob" || url.scheme == "data" {
+        if url.scheme == "vexar" || url.scheme == "blob" || url.scheme == "data" {
             decisionHandler(.allow)
             return
         }
@@ -209,7 +209,7 @@ final class NativeBridge: NSObject, WKScriptMessageHandler {
             }
 
         case "save":
-            let name = payload["name"] as? String ?? "x3ride-datei"
+            let name = payload["name"] as? String ?? "vexar-datei"
             let mime = payload["mime"] as? String ?? "application/octet-stream"
             guard let data = Data(base64Encoded: payload["data"] as? String ?? ""), let presenter = presenter else {
                 reply(id: id, error: BridgeError(name: "NetworkError", message: "Speichern fehlgeschlagen"))
@@ -236,14 +236,14 @@ final class NativeBridge: NSObject, WKScriptMessageHandler {
         guard let data = try? JSONSerialization.data(withJSONObject: msg, options: []),
               let json = String(data: data, encoding: .utf8) else { return }
         DispatchQueue.main.async { [weak self] in
-            self?.webView?.evaluateJavaScript("window.__x3rideNativeReply && window.__x3rideNativeReply(\(json));", completionHandler: nil)
+            self?.webView?.evaluateJavaScript("window.__vexarNativeReply && window.__vexarNativeReply(\(json));", completionHandler: nil)
         }
     }
 
     func emit(_ name: String, _ data: [String: Any]) {
         guard let d = try? JSONSerialization.data(withJSONObject: data, options: []),
               let json = String(data: d, encoding: .utf8) else { return }
-        let js = "window.__x3rideNativeEvent && window.__x3rideNativeEvent(\(String(reflecting: name)), \(json));"
+        let js = "window.__vexarNativeEvent && window.__vexarNativeEvent(\(String(reflecting: name)), \(json));"
         DispatchQueue.main.async { [weak self] in
             self?.webView?.evaluateJavaScript(js, completionHandler: nil)
         }
@@ -258,10 +258,10 @@ enum DownloadSaver {
             .replacingOccurrences(of: "/", with: "_")
             .replacingOccurrences(of: ":", with: "_")
             .replacingOccurrences(of: "\0", with: "_")
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("x3ride-export", isDirectory: true)
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("vexar-export", isDirectory: true)
         do {
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            let url = dir.appendingPathComponent(clean.isEmpty ? "x3ride-datei" : clean)
+            let url = dir.appendingPathComponent(clean.isEmpty ? "vexar-datei" : clean)
             try data.write(to: url, options: .atomic)
             let av = UIActivityViewController(activityItems: [url], applicationActivities: nil)
             if let pop = av.popoverPresentationController {

@@ -5,7 +5,7 @@
  */
 (function () {
   'use strict';
-  var B = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.x3ride;
+  var B = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.vexar;
   if (!B) return;
 
   var seq = 0;
@@ -217,7 +217,7 @@
 
   /* ---------------- Rückrufe aus der App ---------------- */
 
-  window.__x3rideNativeReply = function (msg) {
+  window.__vexarNativeReply = function (msg) {
     if (!msg || !msg.id) return;
     var p = pending[msg.id];
     if (!p) return;
@@ -226,7 +226,7 @@
     else p.reject(makeError(msg.error));
   };
 
-  window.__x3rideNativeEvent = function (name, data) {
+  window.__vexarNativeEvent = function (name, data) {
     data = data || {};
     if (name === 'disconnected') {
       var dev = devices[data.id];
@@ -255,7 +255,7 @@
     if (href.indexOf('blob:') !== 0) return;
     ev.preventDefault();
     ev.stopPropagation();
-    var name = a.getAttribute('download') || 'x3ride-datei';
+    var name = a.getAttribute('download') || 'vexar-datei';
     fetch(href).then(function (r) { return r.blob(); }).then(function (blob) {
       return new Promise(function (resolve, reject) {
         var fr = new FileReader();

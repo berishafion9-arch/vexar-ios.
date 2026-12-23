@@ -1005,10 +1005,10 @@
 
   function g3SetupExportUi() {
     var all = g3Setups();
-    var data = JSON.stringify({ app: 'x3ride-setups', v: 1, at: new Date().toISOString(), setups: all }, null, 2);
+    var data = JSON.stringify({ app: 'vexar-setups', v: 1, at: new Date().toISOString(), setups: all }, null, 2);
     var url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
     var a = document.createElement('a');
-    a.href = url; a.download = 'x3ride-setups.json';
+    a.href = url; a.download = 'vexar-setups.json';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
     txt('g3SetupStatus', T('tune.setupExported', { n: Object.keys(all).length }));

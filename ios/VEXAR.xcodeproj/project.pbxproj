@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		B10000000000000000000001 /* X3RideApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000001 /* X3RideApp.swift */; };
+		B10000000000000000000001 /* VEXARApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000001 /* VEXARApp.swift */; };
 		B10000000000000000000002 /* WebViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000002 /* WebViewController.swift */; };
 		B10000000000000000000003 /* BleBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000003 /* BleBridge.swift */; };
 		B10000000000000000000004 /* DevicePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004 /* DevicePicker.swift */; };
@@ -17,7 +17,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		A10000000000000000000001 /* X3RideApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = X3RideApp.swift; sourceTree = "<group>"; };
+		A10000000000000000000001 /* VEXARApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VEXARApp.swift; sourceTree = "<group>"; };
 		A10000000000000000000002 /* WebViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewController.swift; sourceTree = "<group>"; };
 		A10000000000000000000003 /* BleBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BleBridge.swift; sourceTree = "<group>"; };
 		A10000000000000000000004 /* DevicePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevicePicker.swift; sourceTree = "<group>"; };
@@ -25,7 +25,7 @@
 		A10000000000000000000006 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A10000000000000000000007 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A10000000000000000000008 /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; name = public; path = ../public; sourceTree = "<group>"; };
-		A10000000000000000000009 /* X3Ride.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = X3Ride.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000009 /* VEXAR.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VEXAR.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -42,16 +42,16 @@
 		C10000000000000000000001 = {
 			isa = PBXGroup;
 			children = (
-				C10000000000000000000002 /* X3Ride */,
+				C10000000000000000000002 /* VEXAR */,
 				A10000000000000000000008 /* public */,
 				C10000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		C10000000000000000000002 /* X3Ride */ = {
+		C10000000000000000000002 /* VEXAR */ = {
 			isa = PBXGroup;
 			children = (
-				A10000000000000000000001 /* X3RideApp.swift */,
+				A10000000000000000000001 /* VEXARApp.swift */,
 				A10000000000000000000002 /* WebViewController.swift */,
 				A10000000000000000000003 /* BleBridge.swift */,
 				A10000000000000000000004 /* DevicePicker.swift */,
@@ -59,13 +59,13 @@
 				A10000000000000000000006 /* Assets.xcassets */,
 				A10000000000000000000007 /* Info.plist */,
 			);
-			path = X3Ride;
+			path = VEXAR;
 			sourceTree = "<group>";
 		};
 		C10000000000000000000003 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A10000000000000000000009 /* X3Ride.app */,
+				A10000000000000000000009 /* VEXAR.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -73,9 +73,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		D10000000000000000000001 /* X3Ride */ = {
+		D10000000000000000000001 /* VEXAR */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 111111111111111111111102 /* Build configuration list for PBXNativeTarget "X3Ride" */;
+			buildConfigurationList = 111111111111111111111102 /* Build configuration list for PBXNativeTarget "VEXAR" */;
 			buildPhases = (
 				F10000000000000000000001 /* Sources */,
 				F10000000000000000000002 /* Frameworks */,
@@ -85,9 +85,9 @@
 			);
 			dependencies = (
 			);
-			name = X3Ride;
-			productName = X3Ride;
-			productReference = A10000000000000000000009 /* X3Ride.app */;
+			name = VEXAR;
+			productName = VEXAR;
+			productReference = A10000000000000000000009 /* VEXAR.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -105,7 +105,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 111111111111111111111101 /* Build configuration list for PBXProject "X3Ride" */;
+			buildConfigurationList = 111111111111111111111101 /* Build configuration list for PBXProject "VEXAR" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = de;
 			hasScannedForEncodings = 0;
@@ -119,7 +119,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				D10000000000000000000001 /* X3Ride */,
+				D10000000000000000000001 /* VEXAR */,
 			);
 		};
 /* End PBXProject section */
@@ -142,7 +142,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B10000000000000000000001 /* X3RideApp.swift in Sources */,
+				B10000000000000000000001 /* VEXARApp.swift in Sources */,
 				B10000000000000000000002 /* WebViewController.swift in Sources */,
 				B10000000000000000000003 /* BleBridge.swift in Sources */,
 				B10000000000000000000004 /* DevicePicker.swift in Sources */,
@@ -209,13 +209,13 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = X3Ride/Info.plist;
+				INFOPLIST_FILE = VEXAR/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.5;
-				PRODUCT_BUNDLE_IDENTIFIER = com.x3ride.app;
+				PRODUCT_BUNDLE_IDENTIFIER = com.vexar.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
@@ -230,13 +230,13 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = X3Ride/Info.plist;
+				INFOPLIST_FILE = VEXAR/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.5;
-				PRODUCT_BUNDLE_IDENTIFIER = com.x3ride.app;
+				PRODUCT_BUNDLE_IDENTIFIER = com.vexar.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
@@ -247,7 +247,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		111111111111111111111101 /* Build configuration list for PBXProject "X3Ride" */ = {
+		111111111111111111111101 /* Build configuration list for PBXProject "VEXAR" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				222222222222222222222201 /* Debug */,
@@ -256,7 +256,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		111111111111111111111102 /* Build configuration list for PBXNativeTarget "X3Ride" */ = {
+		111111111111111111111102 /* Build configuration list for PBXNativeTarget "VEXAR" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				222222222222222222222203 /* Debug */,

@@ -5,12 +5,12 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 OUT="build"
-IPA="$OUT/X3Ride.ipa"
+IPA="$OUT/VEXAR.ipa"
 
 rm -rf "$OUT"
 xcodebuild \
-  -project X3Ride.xcodeproj \
-  -scheme X3Ride \
+  -project VEXAR.xcodeproj \
+  -scheme VEXAR \
   -configuration Release \
   -sdk iphoneos \
   -derivedDataPath "$OUT/DerivedData" \
@@ -19,7 +19,7 @@ xcodebuild \
   CODE_SIGN_IDENTITY="" \
   build
 
-APP="$OUT/DerivedData/Build/Products/Release-iphoneos/X3Ride.app"
+APP="$OUT/DerivedData/Build/Products/Release-iphoneos/VEXAR.app"
 if [ ! -d "$APP" ]; then
   echo "Fehler: $APP wurde nicht gebaut." >&2
   exit 1
@@ -27,7 +27,7 @@ fi
 
 mkdir -p "$OUT/ipa/Payload"
 cp -R "$APP" "$OUT/ipa/Payload/"
-( cd "$OUT/ipa" && zip -qry "../X3Ride.ipa" Payload )
+( cd "$OUT/ipa" && zip -qry "../VEXAR.ipa" Payload )
 rm -rf "$OUT/ipa"
 
 echo ""

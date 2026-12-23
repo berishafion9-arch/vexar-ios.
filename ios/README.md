@@ -14,12 +14,12 @@ Dateien (Flash-Datei, Diagnosebericht) läuft über das iOS-Teilen-Menü
 
 | Datei | Aufgabe |
 | --- | --- |
-| `X3Ride/X3RideApp.swift` | App-Start, Fenster, Standort-Antrag |
-| `X3Ride/WebViewController.swift` | WKWebView, lädt `public/` über `x3ride://localhost/`, Brücke zu JS, Teilen-Menü |
-| `X3Ride/BleBridge.swift` | CoreBluetooth: suchen, verbinden, Dienste, schreiben, melden |
-| `X3Ride/DevicePicker.swift` | Geräteauswahl beim Suchen |
-| `X3Ride/Bridge.js` | Web-Bluetooth-Ersatz in JavaScript + Speichern von Export-Dateien |
-| `X3Ride/Info.plist` | Bluetooth- und Standort-Begründungen |
+| `VEXAR/VEXARApp.swift` | App-Start, Fenster, Standort-Antrag |
+| `VEXAR/WebViewController.swift` | WKWebView, lädt `public/` über `vexar://localhost/`, Brücke zu JS, Teilen-Menü |
+| `VEXAR/BleBridge.swift` | CoreBluetooth: suchen, verbinden, Dienste, schreiben, melden |
+| `VEXAR/DevicePicker.swift` | Geräteauswahl beim Suchen |
+| `VEXAR/Bridge.js` | Web-Bluetooth-Ersatz in JavaScript + Speichern von Export-Dateien |
+| `VEXAR/Info.plist` | Bluetooth- und Standort-Begründungen |
 | `build.sh` | Baut die IPA ohne Signatur (AltStore signiert selbst) |
 
 ## Bauen auf GitHub (ohne Mac)
@@ -30,9 +30,9 @@ macOS-Runner von GitHub und legt sie als Download ab.
 1. Das Projekt auf GitHub legen (Repo anlegen, Code hochladen). Der Workflow
    läuft automatisch bei Änderungen an `ios/`, `public/` oder am Workflow selbst.
    Man kann ihn auch von Hand starten: Repo → **Actions** → **iOS-App bauen
-   (X3Ride.ipa)** → **Run workflow**.
+   (VEXAR.ipa)** → **Run workflow**.
 2. Nach dem Lauf (ca. 2–5 Minuten) auf der Lauf-Seite unter **Artifacts** die
-   Datei **X3Ride-ipa** herunterladen. Darin liegt `X3Ride.ipa`.
+   Datei **VEXAR-ipa** herunterladen. Darin liegt `VEXAR.ipa`.
 3. Die IPA entpacken (das Artifact ist ein ZIP) und wie unten beschrieben mit
    AltStore installieren.
 
@@ -46,16 +46,16 @@ einen bezahlten Plan; öffentliche Repos sind kostenlos.
 bash ios/build.sh
 ```
 
-Ergebnis: `ios/build/X3Ride.ipa` (ohne Signatur).
+Ergebnis: `ios/build/VEXAR.ipa` (ohne Signatur).
 
-Alternativ: `ios/X3Ride.xcodeproj` in Xcode öffnen, unter "Signing & Capabilities"
+Alternativ: `ios/VEXAR.xcodeproj` in Xcode öffnen, unter "Signing & Capabilities"
 dein Team wählen, iPhone anschließen und auf "Run" drücken.
 
 ## Mit AltStore installieren
 
 1. AltStore Classic auf dem iPhone installieren und AltServer auf Mac/PC starten
    (gleiches WLAN oder USB). Beides braucht deine Apple-ID.
-2. `ios/build/X3Ride.ipa` aufs iPhone legen (z. B. per AirDrop in "Dateien").
+2. `ios/build/VEXAR.ipa` aufs iPhone legen (z. B. per AirDrop in "Dateien").
 3. AltStore öffnen → **My Apps** → **+** → die IPA wählen.
 4. AltStore/AltServer signiert die App mit deiner Apple-ID und installiert sie.
 5. Falls iOS meckert: Einstellungen → Allgemein → VPN & Geräteverwaltung →
@@ -65,9 +65,9 @@ dein Team wählen, iPhone anschließen und auf "Run" drücken.
    Fahrtaufzeichnung nutzen willst.
 
 Mit einer kostenlosen Apple-ID muss die App alle 7 Tage über AltServer
-aktualisiert werden. Die Bundle-ID ist `com.x3ride.app`; wenn AltStore die ID
+aktualisiert werden. Die Bundle-ID ist `com.vexar.app`; wenn AltStore die ID
 schon belegt meldet, ändere `PRODUCT_BUNDLE_IDENTIFIER` in
-`ios/X3Ride.xcodeproj/project.pbxproj` (2 Stellen).
+`ios/VEXAR.xcodeproj/project.pbxproj` (2 Stellen).
 
 ## Wichtig: was hier getestet ist und was nicht
 

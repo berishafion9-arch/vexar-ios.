@@ -1,0 +1,1552 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050b08">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VEXAR">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin>
+<title>VEXAR — Scooter Control Suite</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2306120b'/%3E%3Cpath d='M18 4 8 18h6l-2 10 10-14h-6z' fill='%2345f07a'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="img/vexar-logo.png">
+<link rel="stylesheet" href="styles.css?v=44">
+<script>
+/* Seitenwechsel und Fehleranzeige laufen ohne die Hauptdatei. */
+(function () {
+  function showBox(title, text) {
+    var box = document.getElementById('scriptErr');
+    if (!box) return;
+    box.hidden = false;
+    box.innerHTML = '<b></b>';
+    box.firstChild.textContent = title;
+    box.appendChild(document.createTextNode(text));
+  }
+  window.showScriptError = showBox;
+  window.addEventListener('error', function (ev) {
+    /* Fehler aus fremden Skripten (z. B. Cloudflare-Zähler) haben keinen Text.
+       Sie werden ignoriert und nicht als Skript-Fehler angezeigt. */
+    var msg = ev.message || '';
+    var fn = ev.filename || '';
+    if (!msg || msg === 'Script error.') return;
+    if (fn) {
+      try { if (new URL(fn, location.href).origin !== location.origin) return; } catch (e) { return; }
+    }
+    showBox('Skript-Fehler', msg + (fn ? ' (' + fn.split('/').pop() + ')' : ''));
+  });
+  document.addEventListener('click', function (ev) {
+    var hb = ev.target && ev.target.closest ? ev.target.closest('[data-htab]') : null;
+    if (hb) {
+      var pg = hb.closest('.page');
+      var key = hb.getAttribute('data-htab');
+      Array.prototype.forEach.call(pg.querySelectorAll('[data-htab]'), function (x) {
+        x.classList.toggle('on', x === hb);
+      });
+      Array.prototype.forEach.call(pg.querySelectorAll('[data-hpane]'), function (x) {
+        x.hidden = x.getAttribute('data-hpane') !== key;
+      });
+      return;
+    }
+    var t = ev.target && ev.target.closest ? ev.target.closest('[data-page]') : null;
+    if (!t) return;
+    var name = t.getAttribute('data-page');
+    Array.prototype.forEach.call(document.querySelectorAll('.navbtn'), function (x) {
+      x.classList.toggle('on', x.getAttribute('data-page') === name);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.page'), function (p) {
+      p.classList.toggle('on', p.id === 'page-' + name);
+    });
+    document.body.classList.add('hydra-skin');
+    try {
+      if (window.X3App && window.X3App.onPage) window.X3App.onPage(name);
+      document.querySelector('main').scrollTop = 0;
+      window.scrollTo(0, 0);
+    } catch (e) { /* egal */ }
+  });
+})();
+</script>
+</head>
+<body class="hydra-skin beta-locked">
+<div class="splash" id="splash" role="status" aria-label="VEXAR">
+  <div class="sp-glow" aria-hidden="true"></div>
+  <img class="sp-logo" src="img/vexar-logo.svg" alt="VEXAR Logo" width="148" height="148">
+  <div class="sp-word">VEXAR</div>
+  <div class="sp-bar" aria-hidden="true"><i></i></div>
+  <div class="sp-hello" data-i18n="splash.hello">Willkommen bei VEXAR</div>
+  <div class="sp-sub" data-i18n="splash.sub">Deine Scooter Control Suite</div>
+</div>
+<script>
+/* Startbild: Logo und Willkommen erscheinen bei jedem Öffnen zuerst. */
+(function () {
+  var sp = document.getElementById('splash');
+  if (!sp) return;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hold = reduce ? 900 : 2300;
+  var done = false;
+  function hide() {
+    if (done) return;
+    done = true;
+    sp.classList.add('sp-out');
+    setTimeout(function () { sp.hidden = true; }, 520);
+  }
+  sp.addEventListener('click', hide);
+  setTimeout(hide, hold);
+})();
+</script>
+<div class="betagate" id="betaGate" role="dialog" aria-modal="true" aria-labelledby="bgTitle">
+  <div class="bg-card">
+    <div class="bg-head">
+      <img src="img/vexar-logo.svg" alt="VEXAR" width="52" height="52">
+      <div>
+        <span class="bg-kicker" data-i18n="beta.kicker">VEXAR BETA</span>
+        <h1 id="bgTitle" data-i18n="beta.title">VEXAR – BETA DISCLAIMER &amp; RISIKOHINWEIS</h1>
+      </div>
+    </div>
+    <div class="bg-body">
+      <p class="bg-lead" data-i18n="beta.lead">Willkommen bei VEXAR BETA!</p>
+      <p data-i18n="beta.intro">Bevor du die App verwendest, lies bitte die folgenden Hinweise sorgfältig durch.</p>
+      <div class="bg-sec">
+        <b data-i18n="beta.s1t">1. Nutzung auf eigene Verantwortung</b>
+        <p data-i18n="beta.s1">Die Nutzung von VEXAR erfolgt auf eigene Verantwortung. Der Nutzer ist selbst dafür verantwortlich, wie er die App und deren Funktionen verwendet.</p>
+      </div>
+      <div class="bg-sec">
+        <b data-i18n="beta.s2t">2. Beta-Version</b>
+        <p data-i18n="beta.s2">VEXAR befindet sich aktuell in der Beta-Phase. Die App kann Fehler, Bugs, Abstürze, falsche Anzeigen oder unerwartetes Verhalten aufweisen. Funktionen können unvollständig sein oder nicht wie vorgesehen funktionieren.</p>
+      </div>
+      <div class="bg-sec">
+        <b data-i18n="beta.s3t">3. Keine Garantie</b>
+        <p data-i18n="beta.s3">Wir übernehmen keine Garantie für die vollständige Fehlerfreiheit, Kompatibilität oder Funktionsfähigkeit der App und ihrer Funktionen.</p>
+      </div>
+      <div class="bg-sec">
+        <b data-i18n="beta.s4t">4. Rechtliche Verantwortung</b>
+        <p data-i18n="beta.s4">Der Nutzer ist selbst dafür verantwortlich, alle geltenden Gesetze und Vorschriften einzuhalten. Veränderungen am Fahrzeug dürfen nur im gesetzlich zulässigen Rahmen und mit entsprechender Berechtigung erfolgen.</p>
+      </div>
+      <div class="bg-sec">
+        <b data-i18n="beta.s5t">5. Private Nutzung</b>
+        <p data-i18n="beta.s5">Tests und nicht für den öffentlichen Straßenverkehr zugelassene Funktionen dürfen ausschließlich auf geeignetem Privatgelände mit Zustimmung des Eigentümers und unter Beachtung aller Sicherheitsvorschriften verwendet werden.</p>
+      </div>
+      <div class="bg-sec">
+        <b data-i18n="beta.s6t">6. Haftung</b>
+        <p data-i18n="beta.s6">Der Entwickler übernimmt im gesetzlich zulässigen Umfang keine Verantwortung für Schäden, Fehlfunktionen oder Folgen einer unsachgemäßen Nutzung. Gesetzlich zwingende Haftungsansprüche bleiben unberührt.</p>
+      </div>
+      <div class="bg-sec">
+        <b data-i18n="beta.s7t">7. Beta-Tester</b>
+        <p data-i18n="beta.s7">Mit der Nutzung der Beta-Version bestätigst du, dass du die möglichen Risiken und Einschränkungen verstanden hast und die App bewusst testest.</p>
+      </div>
+      <p class="bg-tag" data-i18n="beta.tag">VEXAR – Your Ride. Your Responsibility.</p>
+      <p class="bg-outro" data-i18n="beta.outro">Durch das Bestätigen erklärst du, dass du diesen Hinweis gelesen und verstanden hast.</p>
+    </div>
+    <div class="bg-foot">
+      <button class="btn primary wide" id="betaOk" type="button" disabled>Akzeptieren in 5 s</button>
+    </div>
+  </div>
+</div>
+<script>
+/* Beta-Hinweis: muss vor jeder Nutzung bestätigt werden. Der Button wird erst nach 5 Sekunden frei. */
+(function () {
+  var KEY = 'x3.betaok';
+  var gate = document.getElementById('betaGate');
+  if (!gate) return;
+  function accepted() {
+    try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; }
+  }
+  function setInert(on) {
+    var els = document.querySelectorAll('body > header, body > nav, body > main, body > .flashfx');
+    for (var i = 0; i < els.length; i++) els[i].inert = on;
+  }
+  function closeGate() {
+    gate.hidden = true;
+    document.documentElement.classList.remove('beta-locked');
+    document.body.classList.remove('beta-locked');
+    window.removeEventListener('keydown', blockKeys, true);
+    setInert(false);
+  }
+  function blockKeys(ev) {
+    if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); }
+  }
+  if (accepted()) { closeGate(); return; }
+  document.body.classList.add('beta-locked');
+  setInert(true);
+  document.addEventListener('DOMContentLoaded', function () { if (!gate.hidden) setInert(true); });
+  window.addEventListener('keydown', blockKeys, true);
+  var btn = document.getElementById('betaOk');
+  var left = 5;
+  function label() {
+    var en = document.documentElement.lang === 'en';
+    if (left > 0) btn.textContent = (en ? 'Accept in ' : 'Akzeptieren in ') + left + ' s';
+    else btn.textContent = en ? 'Understood · accept' : 'Verstanden · akzeptieren';
+  }
+  label();
+  var timer = setInterval(function () {
+    left -= 1;
+    if (left <= 0) {
+      left = 0;
+      clearInterval(timer);
+      btn.disabled = false;
+      btn.focus();
+    }
+    label();
+  }, 1000);
+  btn.addEventListener('click', function () {
+    if (btn.disabled) return;
+    try { localStorage.setItem(KEY, '1'); } catch (e) { /* egal */ }
+    closeGate();
+  });
+})();
+</script>
+<div class="bgfx" aria-hidden="true"></div>
+
+<header class="appbar">
+  <div class="brand">
+    <span class="logo"><img src="img/vexar-logo.svg" alt="VEXAR"></span>
+    <div>
+      <b>VEXAR</b>
+      <small data-i18n="app.sub">Scooter Control Suite</small>
+    </div>
+  </div>
+  <div class="head-right">
+    <span class="chip" id="btChip"><i></i><span id="btChipText" data-i18n="bt.offline">Nicht verbunden</span></span>
+  </div>
+</header>
+
+<nav class="nav" id="nav">
+  <button class="navbtn on" data-page="home" data-i18n="nav.home">Home</button>
+  <button class="navbtn" data-page="bluetooth" hidden data-i18n="nav.bluetooth">Bluetooth</button>
+  <button class="navbtn" data-page="dashboard" data-i18n="nav.dashboard">Dashboard</button>
+  <button class="navbtn" data-page="tuning" data-i18n="nav.tuning">Tune</button>
+  <button class="navbtn" data-page="advanced" hidden data-i18n="nav.advanced">Advanced Tuning</button>
+  <button class="navbtn" data-page="unlock" data-i18n="nav.unlock">MCU / VCU Unlock</button>
+  <button class="navbtn" data-page="firmware" data-i18n="nav.firmware">Firmware Manager</button>
+  <button class="navbtn" data-page="cfw">CFW</button>
+  <button class="navbtn" data-page="builder">Builder</button>
+  <button class="navbtn" data-page="motor">Motor</button>
+  <button class="navbtn" data-page="chips" data-i18n="nav.chips">MCU / VCU</button>
+</nav>
+
+<main id="main">
+  <div class="errbox" id="scriptErr" hidden></div>
+  <div class="errbox" id="errBox" hidden></div>
+
+  <!-- ============ HOME ============ -->
+  <section class="page on" id="page-home">
+    <div class="hero">
+      <div class="hero-top">
+        <span class="kicker" data-i18n="home.kicker">SCOOTER CONTROL SUITE</span>
+        <h1>VEXAR</h1>
+        <p class="hero-model" id="hModel">Segway Max G3</p>
+      </div>
+      <div class="scooter-stage" id="scStage" aria-label="Roller-Auswahl">
+        <article class="sc-card pos-left" data-model="f3">
+          <div class="sc-frame">
+            <span class="sc-halo" aria-hidden="true"></span>
+            <img class="sc-img" src="./img/f3-pro.png" alt="Segway F3 Pro" width="512" height="560" draggable="false">
+          </div>
+          <div class="sc-meta"><b>F3 Pro</b><span class="sc-state" hidden></span></div>
+        </article>
+        <article class="sc-card pos-center" data-model="g3">
+          <div class="sc-frame">
+            <span class="sc-halo" aria-hidden="true"></span>
+            <img class="sc-img" src="./img/max-g3.png" alt="Segway Max G3" width="523" height="560" draggable="false">
+          </div>
+          <div class="sc-meta"><b>Max G3</b><span class="sc-state" hidden></span></div>
+        </article>
+        <article class="sc-card pos-right" data-model="zt3">
+          <div class="sc-frame">
+            <span class="sc-halo" aria-hidden="true"></span>
+            <img class="sc-img" src="./img/zt3-pro.png" alt="Segway ZT3 Pro" width="520" height="560" draggable="false">
+          </div>
+          <div class="sc-meta"><b>ZT3 Pro</b><span class="sc-state" hidden></span></div>
+        </article>
+      </div>
+      <div class="hero-actions">
+        <button class="btn primary" id="hConnect" data-i18n="bt.connect">Roller verbinden</button>
+        <button class="btn ghost" id="hDemo" data-page="dashboard" data-i18n="home.toDash">Demo-Roller</button>
+      </div>
+    </div>
+
+    <div class="livecard" id="homeLive">
+      <div class="livehead">
+        <span class="livedot"></span>
+        <b data-i18n="home.liveTitle">Roller-Daten</b>
+        <span class="livestate off" id="homeLiveState">Nicht verbunden</span>
+      </div>
+      <div class="livegrid">
+        <div class="liveitem"><span>MCU</span><b id="homeLiveMcu">–</b></div>
+        <div class="liveitem"><span>VCU</span><b id="homeLiveVcu">–</b></div>
+        <div class="liveitem"><span>BLE</span><b id="homeLiveBle">–</b></div>
+        <div class="liveitem"><span>BMS</span><b id="homeLiveBms">–</b></div>
+        <div class="liveitem"><span data-i18n="dash.odo">Gesamt</span><b id="homeLiveOdo">–</b><i>km</i></div>
+        <div class="liveitem"><span data-i18n="unlock.snRegion">Region</span><b id="homeLiveRegion">–</b></div>
+        <div class="liveitem wide"><span data-i18n="bt.dev.serial">Seriennummer</span><b id="homeLiveSerial">–</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="home.models">Unterstützte Modelle</h2>
+      <ul class="models" id="homeModels"></ul>
+    </div>
+  </section>
+
+  <!-- ============ BLUETOOTH ============ -->
+  <section class="page" id="page-bluetooth">
+    <div class="card">
+      <h2 data-i18n="bt.title">Bluetooth-Verbindung</h2>
+      <div class="row">
+        <button class="btn primary" id="btnConnect" data-i18n="bt.connect">Roller verbinden</button>
+        <button class="btn ghost" id="btnDisconnect" disabled data-i18n="bt.disconnect">Trennen</button>
+      </div>
+      <div class="row">
+        <label class="field-inline"><span data-i18n="bt.model">Modell</span>
+          <select id="modelSel">
+            <option value="auto" data-i18n="bt.auto">Automatisch erkennen</option>
+            <option value="g3">Segway Max G3</option>
+            <option value="zt3">Segway ZT3 Pro</option>
+            <option value="f3">Segway F3 Pro</option>
+            <option value="e3">Segway E3</option>
+          </select>
+        </label>
+        <label class="checkline"><input type="checkbox" id="allDevices"><span data-i18n="bt.all">auch andere Bluetooth-Geräte zeigen (nur wenn der Roller nicht erscheint)</span></label>
+      </div>
+      <p class="hint" id="pairHint" hidden></p>
+      <p class="hint" data-i18n="bt.hint">Roller einschalten, Segway-App schließen, Handy nahe am Roller halten. Der Max G3 verlangt beim ersten Mal einen Druck auf die Power-Taste.</p>
+      <div class="reconnect" id="reconnectBox" hidden>
+        <p class="hint" data-i18n="reconnect.text">Verbindung abgebrochen. Der Roller ist wieder erreichbar.</p>
+        <button class="btn primary" id="btnReconnect" data-i18n="reconnect.btn">Erneut verbinden</button>
+      </div>
+
+      <div class="envgrid">
+        <div><span data-i18n="bt.env.bt">Bluetooth im Browser</span><b id="envBt">–</b></div>
+        <div><span data-i18n="bt.env.https">HTTPS</span><b id="envHttps">–</b></div>
+        <div><span data-i18n="bt.env.frame">Seite im Rahmen</span><b id="envFrame">–</b></div>
+        <div><span data-i18n="bt.env.bluefy">Bluefy (iPhone)</span><b id="envBluefy">–</b></div>
+        <div><span data-i18n="bt.env.browser">Browser</span><b id="envBrowser">–</b></div>
+      </div>
+      <p class="hint" id="envVerdict"></p>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="bt.deviceCard">Gerät</h2>
+      <dl class="facts">
+        <div><dt data-i18n="bt.dev.name">Name</dt><dd id="devName">–</dd></div>
+        <div><dt data-i18n="bt.dev.model">Modell</dt><dd id="devModel">–</dd></div>
+        <div><dt data-i18n="bt.dev.proto">Protokoll</dt><dd id="devProto">–</dd></div>
+        <div><dt data-i18n="bt.dev.serial">Seriennummer</dt><dd id="devSerial">–</dd></div>
+        <div><dt data-i18n="bt.dev.svc">Dienst</dt><dd id="devSvc">–</dd></div>
+      </dl>
+      <div class="qbar">
+        <div><span data-i18n="bt.q.state">Qualität</span><b id="qState">–</b></div>
+        <div><span data-i18n="bt.q.rtt">Antwortzeit</span><b id="qRtt">–</b></div>
+        <div><span data-i18n="bt.q.err">Fehler</span><b id="qErr">0</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span data-i18n="bt.logTitle">Bluetooth-Log</span> <button class="link" id="btnClearLog" data-i18n="bt.clear">leeren</button></h2>
+      <pre class="log" id="log"></pre>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section class="page" id="page-dashboard">
+    <div class="speedcard">
+      <span class="label" data-i18n="dash.speed">Tempo</span>
+      <div class="speedval"><span id="dSpeed">0.0</span><i>km/h</i></div>
+      <div class="speedmeta">
+        <span id="dModel">–</span>
+        <span class="dot">·</span>
+        <span id="dMode">–</span>
+        <span class="dot">·</span>
+        <span id="dBtState">–</span>
+      </div>
+    </div>
+
+    <div class="tiles">
+      <div class="tile">
+        <span class="label" data-i18n="dash.batt">Akku</span>
+        <span class="val"><span id="dBatt">–</span><i>%</i></span>
+        <div class="battbar"><i id="dBattFill"></i></div>
+      </div>
+      <div class="tile">
+        <span class="label" data-i18n="dash.range">Reichweite</span>
+        <span class="val"><span id="dRange">–</span><i>km</i></span>
+      </div>
+      <div class="tile">
+        <span class="label" data-i18n="dash.motorTemp">Motortemperatur</span>
+        <span class="val"><span id="dTempMotor">–</span><i>°C</i></span>
+      </div>
+      <div class="tile">
+        <span class="label" data-i18n="dash.ctrlTemp">Controller-Temperatur</span>
+        <span class="val"><span id="dTempCtrl">–</span><i>°C</i></span>
+      </div>
+      <div class="tile">
+        <span class="label" data-i18n="dash.odo">Gesamtkilometer</span>
+        <span class="val"><span id="dOdo">–</span><i>km</i></span>
+      </div>
+      <div class="tile">
+        <span class="label" data-i18n="dash.day">Tageskilometer (GPS)</span>
+        <span class="val"><span id="dDay">0.0</span><i>km</i></span>
+      </div>
+      <div class="tile">
+        <span class="label" data-i18n="dash.fw">Firmware MCU</span>
+        <span class="val"><span id="dFw">–</span></span>
+      </div>
+      <div class="tile">
+        <span class="label" data-i18n="dash.fwvcu">Firmware VCU</span>
+        <span class="val"><span id="dFwVcu">–</span></span>
+      </div>
+      <div class="tile">
+        <span class="label" data-i18n="dash.volt">Batteriespannung</span>
+        <span class="val"><span id="dBattVolt">–</span><i>V</i></span>
+      </div>
+      <div class="tile">
+        <span class="label" data-i18n="dash.conn">Bluetooth-Status</span>
+        <span class="val"><span id="dConn">–</span></span>
+      </div>
+      <div class="tile">
+        <span class="label" data-i18n="dash.frames">Empfangene Datenpakete</span>
+        <span class="val"><span id="dFrames">0</span></span>
+      </div>
+    </div>
+    <p class="hint" data-i18n="dash.tempNote">Der Max G3 liefert über Bluetooth nur einen Temperaturwert. Der zweite Temperaturwert bleibt leer, wenn das Modell ihn nicht sendet.</p>
+  </section>
+
+  <!-- ============ TUNING ============ -->
+  <section class="page" id="page-tuning">
+    <div class="warn"><b data-i18n="tune.tag">Tune (Max G3, F3 Pro, ZT3 Pro):</b> <span data-i18n="tune.warn2">Nur auf Privatgelände. Die App schreibt Werte über Bluetooth auf den Roller und liest sie danach zurück. Die Register stammen aus der öffentlichen Hydra-Web-App. Am Max G3 sind sie teilweise geprüft, an F3 Pro und ZT3 Pro nicht getestet.</span></div>
+
+    <div class="card">
+      <h2 data-i18n="tools.title">Tools</h2>
+      <p class="hint" data-i18n="tools.intro">Werkzeuge für Segway Max G3, F3 Pro und ZT3 Pro. Aktiv ist nur, was die App wirklich kann. Nicht unterstützte Teile sind grau markiert.</p>
+      <ul class="models">
+        <li><span>Segway Max G3</span><b class="badge ok">Max G3</b></li>
+        <li><span>Segway F3 Pro</span><b class="badge ok">F3 Pro</b></li>
+        <li><span>Segway ZT3 Pro</span><b class="badge ok">ZT3 Pro</b></li>
+      </ul>
+      <div class="row">
+        <button class="btn ghost" data-page="unlock" data-i18n="tools.toUnlock">Unlock und Region</button>
+        <button class="btn ghost" data-page="firmware" data-i18n="tools.toFw">Firmware flashen</button>
+        <button class="btn ghost" data-page="modes" data-i18n="tools.toModes">Fahrmodi</button>
+        <button class="btn ghost" data-page="tuning" data-i18n="tools.toLights">Licht</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="tune.modes">Fahrmodus</h2>
+      <div class="seg" id="tuneModes"></div>
+      <p class="hint" id="tuneModeHint"></p>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="tune.profiles">Fahrprofile</h2>
+      <div class="tablewrap"><table class="table" id="tuneProfiles"></table></div>
+      <p class="hint" data-i18n="tune.profileNote">Eco/Drive (0x47) und Sport (0x48) kommen aus der Hydra-Web-App. Der aktive Fahrmodus wird nur gelesen.</p>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="tune.speed">Geschwindigkeit</h2>
+      <p class="hint" data-i18n="tune.speedIntro">Eco, Drive und Sport werden zusammen übertragen. Sport über 25 km/h setzt automatisch „Sport freischalten“.</p>
+      <div class="seg" id="g3Presets">
+        <button type="button" data-preset="20" data-i18n="tune.preset.de">DE 20</button>
+        <button type="button" data-preset="25" data-i18n="tune.preset.eu">EU 25</button>
+        <button type="button" data-preset="32" data-i18n="tune.preset.us">US 32</button>
+        <button type="button" data-preset="127" data-i18n="tune.preset.free">Frei 127</button>
+      </div>
+      <div class="field">
+        <label for="g3Eco"><span data-i18n="tune.eco">Eco (1–16 km/h)</span> <output id="g3EcoOut">16 km/h</output></label>
+        <input type="range" id="g3Eco" min="1" max="16" step="1" value="16">
+      </div>
+      <div class="field">
+        <label for="g3Drive"><span data-i18n="tune.drive">Drive (10–25 km/h)</span> <output id="g3DriveOut">25 km/h</output></label>
+        <input type="range" id="g3Drive" min="10" max="25" step="1" value="25">
+      </div>
+      <div class="field">
+        <label for="g3Sport"><span data-i18n="tune.sport">Sport (15–127 km/h)</span> <output id="g3SportOut">25 km/h</output></label>
+        <input type="range" id="g3Sport" min="15" max="127" step="1" value="25">
+      </div>
+      <div class="field">
+        <label for="g3Start"><span data-i18n="tune.start">Anfahren (0–5 km/h)</span> <output id="g3StartOut">0 km/h</output></label>
+        <input type="range" id="g3Start" min="0" max="5" step="1" value="0">
+      </div>
+      <div class="field">
+        <label for="g3Range"><span data-i18n="tune.range">Reichweite bei 100 %</span> <output id="g3RangeOut">60 km</output></label>
+        <input type="range" id="g3Range" min="1" max="99" step="1" value="60">
+      </div>
+      <div class="row">
+        <button class="btn primary" id="btnG3Apply" disabled data-i18n="tune.apply">Übertragen</button>
+        <button class="btn ghost" id="btnG3Read" disabled data-i18n="tune.read">Vom Roller lesen</button>
+        <button class="btn ghost" id="btnG3Range" disabled data-i18n="tune.rangeBtn">Reichweite setzen</button>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="btnPanicArm" disabled data-i18n="tune.panicArm">Panik setzen</button>
+        <button class="btn ghost" id="btnPanicFire" disabled data-i18n="tune.panicFire">Panik auslösen</button>
+        <button class="btn ghost" id="btnPanicRestore" disabled data-i18n="tune.panicRestore">Panik aufheben</button>
+      </div>
+      <p class="hint" id="g3SpeedStatus"></p>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="tune.light">Licht</h2>
+      <div class="grid2">
+        <label class="checkline"><input type="checkbox" id="g3Under" data-flag="underglow"><span data-i18n="tune.under">Unterbodenlicht</span></label>
+        <label class="checkline"><input type="checkbox" id="g3FrontBar" data-flag="frontPositionLamp"><span data-i18n="tune.frontBar">Frontleiste</span></label>
+        <label class="checkline"><input type="checkbox" id="g3AutoLight" data-flag="autoHeadlight"><span data-i18n="tune.autoLight">Auto-Licht</span></label>
+        <label class="checkline"><input type="checkbox" id="g3TailBreath" data-flag="tailBreathing"><span data-i18n="tune.tailBreath">Rücklicht pulsiert beim Laden</span></label>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="btnG3LightWrite" disabled data-i18n="tune.lightWrite">Licht schreiben</button>
+        <button class="btn ghost" id="btnG3LightRead" disabled data-i18n="tune.read">Vom Roller lesen</button>
+      </div>
+      <p class="hint" id="g3LightStatus"></p>
+      <p class="hint" data-i18n="tune.lightNote">Die Schalter oben schreiben Licht-Bits per Bluetooth. Lightshow und Lichthupe gehen nur über eine geänderte VCU-Firmware.</p>
+      <div class="patchbox" style="margin-top:12px">
+        <h3 data-i18n="tune.fwTitle">Lightshow und Lichthupe (VCU-Firmware)</h3>
+        <p class="hint" data-i18n="tune.fwIntro">VEXAR nimmt VCU 1.6.6 aus der Firmware-Bibliothek, schreibt den Patch hinein, liest ihn zurück und flasht direkt nach deiner Bestätigung. Die Lichthupe hat am Max G3 funktioniert; die Lightshow ist nicht getestet.</p>
+        <div class="field">
+          <label for="g3LsMode"><span data-i18n="tune.lsMode">Lightshow</span></label>
+          <select id="g3LsMode">
+            <option value="0" data-i18n="tune.offLabel">Aus</option>
+            <option value="15" data-i18n="tune.lsWave">Welle (15 s)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="g3LhKey"><span data-i18n="tune.lhKey">Lichthupe: Taste</span></label>
+          <select id="g3LhKey">
+            <option value="0" data-i18n="tune.offLabel">Aus</option>
+            <option value="1">M</option>
+            <option value="2" data-i18n="tune.lhLeft">Blinker links</option>
+            <option value="3" data-i18n="tune.lhRight">Blinker rechts</option>
+            <option value="4">Custom</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="g3LhRate"><span data-i18n="tune.lhRate">Lichthupe: Takt</span></label>
+          <select id="g3LhRate">
+            <option value="7" data-i18n="tune.lhR7">normal</option>
+            <option value="6" data-i18n="tune.lhR6">schnell</option>
+            <option value="8" data-i18n="tune.lhR8">langsam</option>
+            <option value="9" data-i18n="tune.lhR9">sehr langsam</option>
+            <option value="0" data-i18n="tune.lhR0">Dauerlicht</option>
+          </select>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="btnG3FwPatch" disabled data-i18n="tune.fwBtn">VCU 1.6.6 patchen und flashen</button>
+        </div>
+        <div class="fbar" id="g3FwPatchBar" hidden><i id="g3FwPatchProgress"></i></div>
+        <p class="hint" id="g3FwPatchStatus"></p>
+        <p class="hint" data-i18n="tune.fwWarn">Achtung: Falsche Datei, falscher Patch oder Abbruch beim Flashen kann die VCU unbrauchbar machen. Nur Max G3 mit VCU 1.6.6 (AT32) und entsperrtem Controller.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="tune.riding">Fahren</h2>
+      <div class="grid2">
+        <label class="checkline"><input type="checkbox" id="g3Kers" data-regtoggle="kers"><span data-i18n="tune.kers">Rekuperation (KERS)</span></label>
+        <label class="checkline"><input type="checkbox" id="g3Tcs" data-flag="tcs"><span data-i18n="tune.tcs">Traktionskontrolle</span></label>
+        <label class="checkline"><input type="checkbox" id="g3UnlockSports" data-flag="unlockSports"><span data-i18n="tune.unlockSports">Sport freischalten</span></label>
+        <label class="checkline"><input type="checkbox" id="g3Boost" data-flag="boostFunc"><span data-i18n="tune.boost">Boost</span></label>
+        <label class="checkline"><input type="checkbox" id="g3Park" data-flag="parkOnSlope"><span data-i18n="tune.park">Halten am Hang</span></label>
+        <label class="checkline"><input type="checkbox" id="g3Walk" data-flag="walkMode"><span data-i18n="tune.walk">Schiebehilfe</span></label>
+        <label class="checkline"><input type="checkbox" id="g3DriveEn" data-flag="driveModeEn"><span data-i18n="tune.driveEn">Drive-Modus verfügbar</span></label>
+        <label class="checkline"><input type="checkbox" id="g3SportEn" data-flag="sportsModeEn"><span data-i18n="tune.sportEn">Sport-Modus verfügbar</span></label>
+        <label class="checkline"><input type="checkbox" id="g3Uphill" data-flag="uphillAssist"><span data-i18n="tune.uphill">Bergauf-Unterstützung</span></label>
+        <label class="checkline"><input type="checkbox" id="g3Downhill" data-flag="downhillBrake"><span data-i18n="tune.downhill">Bergab-Bremsassistent</span></label>
+        <label class="checkline"><input type="checkbox" id="g3TurnSounds" data-flag="turnSounds"><span data-i18n="tune.turnSounds">Blinker-Töne</span></label>
+        <label class="checkline"><input type="checkbox" id="g3AppSounds" data-flag="appSounds"><span data-i18n="tune.appSounds">App-Töne</span></label>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="btnG3RideWrite" disabled data-i18n="tune.rideWrite">Fahren schreiben</button>
+        <button class="btn ghost" id="btnG3RideRead" disabled data-i18n="tune.read">Vom Roller lesen</button>
+      </div>
+      <p class="hint" id="g3RideStatus"></p>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="tune.batt">Akku</h2>
+      <div class="field">
+        <label for="g3ChargeLimit"><span data-i18n="tune.chargeLimit">Ladegrenze (80–100 %)</span> <output id="g3ChargeLimitOut">100 %</output></label>
+        <input type="range" id="g3ChargeLimit" min="80" max="100" step="1" value="100">
+      </div>
+      <label class="checkline"><input type="checkbox" id="g3ChargeNow" data-flag="chargeNow"><span data-i18n="tune.chargeNow">Sofort laden</span></label>
+      <div class="row">
+        <button class="btn primary" id="btnG3BattWrite" disabled data-i18n="tune.battWrite">Akku schreiben</button>
+        <button class="btn ghost" id="btnG3BattRead" disabled data-i18n="tune.read">Vom Roller lesen</button>
+      </div>
+      <p class="hint" id="g3BattStatus"></p>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="tune.system">System</h2>
+      <div class="field">
+        <label for="g3OffTimer"><span data-i18n="tune.offTimer">Automatisch ausschalten (min)</span> <output id="g3OffTimerOut">5 min</output></label>
+        <input type="range" id="g3OffTimer" min="1" max="30" step="1" value="5">
+      </div>
+      <div class="field">
+        <label for="g3Volume"><span data-i18n="tune.volume">Lautstärke (%)</span> <output id="g3VolumeOut">60 %</output></label>
+        <input type="range" id="g3Volume" min="5" max="100" step="1" value="60">
+      </div>
+      <div class="grid2">
+        <label class="checkline"><input type="checkbox" id="g3Imperial" data-flag="imperial"><span data-i18n="tune.imperial">Einheit mph</span></label>
+        <label class="checkline"><input type="checkbox" id="g3Alarm" data-flag="alarm"><span data-i18n="tune.alarm">Alarm</span></label>
+        <label class="checkline"><input type="checkbox" id="g3FoldOff" data-flag="powerOffOnFold"><span data-i18n="tune.foldOff">Abschalten beim Klappen</span></label>
+        <label class="checkline"><input type="checkbox" id="g3FoldNoAlarm" data-flag="disableAlarmOnFold"><span data-i18n="tune.foldNoAlarm">Alarm aus beim Klappen</span></label>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="btnG3SysWrite" disabled data-i18n="tune.sysWrite">System schreiben</button>
+        <button class="btn ghost" id="btnG3SysRead" disabled data-i18n="tune.read">Vom Roller lesen</button>
+      </div>
+      <p class="hint" id="g3SysStatus"></p>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="tune.setups">Setups</h2>
+      <div class="row">
+        <label class="field-inline"><span data-i18n="tune.setupName">Name</span><input id="g3SetupName" type="text" placeholder="Mein Setup" spellcheck="false"></label>
+        <button class="btn ghost" id="btnG3SetupSave" data-i18n="tune.setupSave">Setup speichern</button>
+      </div>
+      <div class="row">
+        <select id="g3SetupSel"></select>
+        <button class="btn ghost" id="btnG3SetupLoad" data-i18n="tune.setupLoad">Setup laden</button>
+        <button class="btn ghost" id="btnG3SetupDel" data-i18n="tune.setupDel">Setup löschen</button>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="btnG3SetupExport" data-i18n="tune.setupExport">Setups exportieren</button>
+        <button class="btn ghost" id="btnG3SetupImport" data-i18n="tune.setupImport">Setups importieren</button>
+        <input type="file" id="g3SetupFile" accept=".json,application/json" hidden>
+      </div>
+      <p class="hint" id="g3SetupStatus"></p>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="orig.title">Originaleinstellungen</h2>
+      <p class="hint" data-i18n="orig.intro">Liest die aktuellen Registerwerte des Max G3 und speichert sie mit Datum als Originalstand. Es wird nichts geschrieben.</p>
+      <div class="row">
+        <button class="btn ghost" id="btnOrigRead" disabled data-i18n="orig.read">Originalstand lesen</button>
+        <span class="hint inline" id="origHint">–</span>
+      </div>
+      <ul class="checklist" id="origList"></ul>
+    </div>
+
+  </section>
+
+  <!-- ============ ADVANCED TUNING ============ -->
+  <section class="page" id="page-advanced">
+    <div class="card">
+      <h2 data-i18n="adv.title">Advanced Tuning</h2>
+      <p class="hint" data-i18n="adv.intro">Diese Tabelle zeigt, welche Einstellung welches Register nutzt und wie sicher sie belegt ist. „Geprüft“ heißt: am G3 gelesen. „Angenommen“ heißt: Register aus verwandter Baureihe, Schreiben auf eigenes Risiko und nur mit Rücklesen.</p>
+      <div class="tablewrap">
+        <table class="table" id="advMatrix"></table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="adv.raw">Register-Konsole</h2>
+      <div class="row">
+        <label class="field-inline"><span data-i18n="adv.addr">Register (hex)</span><input id="rawAddr" type="text" value="1A" spellcheck="false"></label>
+        <label class="field-inline"><span data-i18n="adv.value">Wert (hex)</span><input id="rawValue" type="text" placeholder="z. B. 34 01" spellcheck="false"></label>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="btnRawRead" disabled data-i18n="adv.read">Lesen</button>
+        <button class="btn ghost" id="btnRawWrite" disabled data-i18n="adv.write">Schreiben</button>
+        <span class="hint inline" id="rawOut">–</span>
+      </div>
+      <p class="hint" data-i18n="adv.rawNote">Lesen ist für den Max G3 freigeschaltet. Schreiben ist in der Nur-Lese-Version gesperrt.</p>
+    </div>
+  </section>
+
+  <!-- ============ UNLOCK ============ -->
+  <section class="page" id="page-unlock">
+    <div class="warn"><b data-i18n="ro.tag">Nur-Lese-Tuning:</b> <span data-i18n="ro.text">Diese App schreibt keine Fahrwerte (kein Tempo, keine Limits). Ausnahmen: Firmware-Flash im Firmware-Tab (nur SHA-256-geprüfte Dateien, nur entsperrte Controller) und BLE-Unlock (Region/Seriennummer) im Unlock-Tab – experimentell.</span></div>
+    <div class="card">
+      <h2 data-i18n="unlock.title">MCU / VCU Unlock</h2>
+      <p class="hint" data-i18n="unlock.intro">Hier siehst du Firmware-Sperren, den passenden Unlock-Weg und was freigegeben ist. BLE-Unlock über Region/Seriennummer geht wie in N-SAK, Laufbursche sw-unlock und SHU (Max G3, ZT3 Pro, F3 Pro; experimentell). Dazu kommen VCU-Gate lesen, VCU-Aktivierung per OTA-UID-Token und der Schlüssel-Leseweg per ROP für VCU 1.6.2–1.6.4 und MCU 1.6.0. Mit dem gelesenen Schlüssel verschlüsselt VEXAR eine SHA-256-geprüfte Firmware für dieses Gerät und kann sie direkt flashen, wenn das Flash-Gate offen ist. Ein gesperrtes Gate öffnet der Schlüssel nicht; der erste Unlock braucht ST-Link oder Unlock-Zugang.</p>
+      <div class="qbar">
+        <div><span data-i18n="unlock.mcuLock">MCU-Sperre</span><b id="unlockMcuLock">–</b></div>
+        <div><span data-i18n="unlock.vcuLock">VCU-Sperre</span><b id="unlockVcuLock">–</b></div>
+        <div><span data-i18n="unlock.mcuCipher">MCU-Verschlüsselung</span><b id="unlockMcuCipher">–</b></div>
+        <div><span data-i18n="unlock.vcuCipher">VCU-Verschlüsselung</span><b id="unlockVcuCipher">–</b></div>
+      </div>
+      <p class="hint" id="unlockState">–</p>
+      <p class="hint" data-i18n="unlock.lockNote">Den MCU-Sperrstatus liest die App nicht. Das VCU-Flash-Gate (0xE4) kann sie unten lesen. Einen gesperrten Controller kann VEXAR nicht per BLE für Firmware freischalten; der erste Unlock geht nur per ST-Link oder Unlock-Zugang. Die Region lässt sich unten per BLE ändern (experimentell).</p>
+      <p class="hint" id="unlockVersionNote"></p>
+      <ul class="checklist" id="unlockList">
+        <li class="ok"><span data-i18n="unlock.ro">Nur-Lese-Tuning: liest Werte, schreibt keine Fahrwerte. Flash nur im Firmware-Tab mit Dateien aus der Firmware-Bibliothek.</span><b data-i18n="badge.g3">Max G3</b></li>
+        <li class="no"><span data-i18n="unlock.li1">Fahrmodus schreiben (Walk, Eco, Sport, Drive) über Register 0x5A</span><b data-i18n="badge.unsup">Nicht unterstützt</b></li>
+        <li class="no"><span data-i18n="unlock.li2">Werkssperre / Diebstahlsperre schalten</span><b data-i18n="badge.unsup">Nicht unterstützt</b></li>
+        <li class="ok"><span data-i18n="unlock.li3">Region oder Seriennummer per BLE schreiben (wie N-SAK / Laufbursche sw-unlock)</span><b class="badge assumed" data-i18n="badge.exp">Experimentell</b></li>
+        <li class="no"><span data-i18n="unlock.li4">Firmware-Signatur umgehen</span><b data-i18n="badge.blocked">Gesperrt</b></li>
+      </ul>
+      <div class="row">
+        <button class="btn ghost" data-page="modes" data-i18n="unlock.toModes">Fahrmodi öffnen</button>
+        <button class="btn ghost" data-page="tuning" hidden data-i18n="unlock.toTune">Tools öffnen</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="unlock.vcuTitle">VCU: Gate, UID und Aktivierung</h2>
+      <p class="hint" data-i18n="unlock.vcuIntro">Liest das Flash-Gate (Register 0xE4) und die VCU-UID (0xDA). Aus der UID berechnet die App den OTA-UID-Token und sendet die Aktivierung (0x59) oder Deaktivierung (0x58) je zweimal an den VCU – wie in OpenX3 und N-SAK. Das ist eine Aktivierung nach einem Flash oder Reset, kein Flash-Unlock und kein Bypass der Signatur. Nicht am echten Roller getestet.</p>
+      <div class="qbar">
+        <div><span data-i18n="unlock.vcuGate">Flash-Gate (0xE4)</span><b id="unlockVcuGate">–</b></div>
+        <div><span data-i18n="unlock.vcuUid">VCU-UID (0xDA)</span><b id="unlockVcuUid">–</b></div>
+      </div>
+      <div class="row">
+        <button class="btn ghost" type="button" id="btnVcuGate" disabled data-i18n="unlock.vcuGateBtn">Gate und UID lesen (BLE)</button>
+        <button class="btn" type="button" id="btnVcuActivate" disabled data-i18n="unlock.vcuActBtn">VCU aktivieren (0x59)</button>
+        <button class="btn ghost" type="button" id="btnVcuDeactivate" disabled data-i18n="unlock.vcuDeactBtn">VCU deaktivieren (0x58)</button>
+      </div>
+      <p class="hint" id="unlockVcuState"></p>
+      <div class="warn"><b data-i18n="unlock.vcuWarnTag">Nur Aktivierung:</b> <span data-i18n="unlock.vcuWarn">Aktivieren setzt das Aktivierungsmerkmal nach einem Flash oder Reset. Deaktivieren löscht es: Der Roller fährt dann nicht normal und kann eine Sperre melden, bis du ihn wieder aktivierst. Es wird nichts geflasht und keine Signatur umgangen. Nur eigene Geräte, nur Privatgelände.</span></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="unlock.keyTitle">Schlüssel lesen (ROP): VCU 1.6.2–1.6.4 und MCU 1.6.0</h2>
+      <p class="hint" data-i18n="unlock.keyIntro">Liest den geräteeigenen Schlüssel über denselben ROP-Leseweg wie N-SAK: VCU 1.6.2 (TEA, 22 Byte), VCU 1.6.3/1.6.4 (XTEA, 16 Byte) auf Max G3, VCU 1.6.4 auf F3 Pro und MCU 1.6.0 (XTEA, 16 Byte) auf Max G3, ZT3 Pro und F3 Pro. Der gelesene Schlüssel wird nur im Speicher gehalten und im Firmware-Tab für die Flash-Datei dieses Rollers verwendet. Nicht am echten Roller getestet.</p>
+      <div class="qbar">
+        <div><span data-i18n="unlock.keyVcuOut">VCU-Schlüssel gelesen</span><b id="unlockVcuKeyOut">–</b></div>
+        <div><span data-i18n="unlock.keyMcuOut">MCU-Schlüssel gelesen</span><b id="unlockMcuKeyOut">–</b></div>
+      </div>
+      <label class="checkline"><input type="checkbox" id="unlockKeyRisk"><span data-i18n="unlock.keyChk">Ich weiß: Der ROP-Leseweg schreibt einen kurzen Stub in den RAM und kann den Controller neu starten oder die Verbindung trennen. Nur mein eigenes Gerät, nur Privatgelände. Nicht am echten Roller getestet.</span></label>
+      <div class="row">
+        <button class="btn ghost" type="button" id="btnReadVcuKey" disabled data-i18n="unlock.keyVcuBtn">VCU-Schlüssel lesen (ROP)</button>
+        <button class="btn ghost" type="button" id="btnReadMcuKeyRop" disabled data-i18n="unlock.keyMcuBtn">MCU-Schlüssel lesen (1.6.0 ROP)</button>
+      </div>
+      <p class="hint" id="unlockKeyState"></p>
+      <div class="warn"><b data-i18n="unlock.keyWarnTag">Nur Key-Lesen:</b> <span data-i18n="unlock.keyWarn">Der Schlüssel allein öffnet kein gesperrtes Flash-Gate und entsperrt keine Signatur. Er verschlüsselt nur die Firmware-Übertragung für dieses Gerät. Ein erster Unlock braucht weiterhin ST-Link oder Unlock-Zugang. Nur eigene Geräte, nur Privatgelände.</span></div>
+      <p class="hint" data-i18n="unlock.keyNext">Danach im Firmware-Tab eine SHA-256-geprüfte Firmware wählen. Der Schlüssel steht automatisch im Schlüsselfeld; „Firmware flashen“ nutzt ihn direkt. Mit „Verschlüsselte Flash-Datei erzeugen“ speichert die App die verschlüsselte Nutzlast für dieses Gerät.</p>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="unlock.snTitle">BLE-Unlock: Region / Seriennummer</h2>
+      <p class="hint" data-i18n="unlock.snIntro">Region ändern wie in N-SAK, Laufbursche sw-unlock und SHU: Die App schreibt eine neue Seriennummer (14 Zeichen) über Bluetooth auf den VCU. Die Region steckt in den ersten vier Zeichen. Das ist kein Firmware-Flash und kein Bypass der Hersteller-Signatur. Der Ablauf ist aus N-SAK und sw-unlock übernommen und nicht an einem echten Roller getestet.</p>
+      <div class="qbar">
+        <div><span data-i18n="unlock.snCur">Seriennummer (VCU)</span><b id="unlockSnCur">–</b></div>
+        <div><span data-i18n="unlock.snRegion">Region</span><b id="unlockSnRegion">–</b></div>
+      </div>
+      <div class="gatelist">
+        <label class="field-inline"><span data-i18n="unlock.snPickLabel">Region wählen (Angaben laut N-SAK)</span><select id="unlockSnSel" disabled><option value="">–</option></select></label>
+        <label class="field-inline"><span data-i18n="unlock.snNew">Neue Seriennummer (14 Zeichen)</span><input type="text" id="unlockSnInput" maxlength="14" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="1CG… (14 Zeichen)"></label>
+      </div>
+      <div class="warn"><b data-i18n="unlock.snWarnTag">Experimentell:</b> <span data-i18n="unlock.snWarn">Eine geänderte Region/Seriennummer kann Zulassung und Garantie berühren und ist im öffentlichen Verkehr nicht erlaubt. Der Roller startet nach dem Schreiben neu. Falsche Werte können den VCU stören. Nur eigene Geräte, nur Privatgelände. Die alte Seriennummer merkt sich die App lokal.</span></div>
+      <label class="checkline"><input type="checkbox" id="unlockSnRisk"><span data-i18n="unlock.snChk">Ich weiß: experimentell, nicht am echten Roller getestet. Ich schreibe nur auf mein eigenes Gerät und habe die alte Seriennummer notiert.</span></label>
+      <div class="row">
+        <button class="btn" type="button" id="btnSnWrite" disabled data-i18n="unlock.snWrite">Seriennummer schreiben</button>
+        <button class="btn ghost" type="button" id="btnSnRestore" disabled data-i18n="unlock.snRestore">Alte SN eintragen</button>
+      </div>
+      <p class="hint" id="unlockSnState"></p>
+    </div>
+
+  </section>
+
+  <!-- ============ FIRMWARE MANAGER ============ -->
+  <section class="page" id="page-firmware">
+    <div class="card">
+      <h2 data-i18n="fw.title">Firmware-Manager</h2>
+      <div class="qbar">
+        <div><span data-i18n="fw.mcu">MCU erkannt</span><b id="fwMcu">–</b></div>
+        <div><span data-i18n="fw.vcu">VCU erkannt</span><b id="fwVcu">–</b></div>
+        <div><span data-i18n="fw.serial">Seriennummer</span><b id="fwSerial">–</b></div>
+      </div>
+      <p class="hint" id="fwMcuAssign">–</p>
+      <p class="hint" id="fwVcuAssign">–</p>
+      <p class="hint" data-i18n="fw.readNote">Die App liest die Versionen über Register 0x18 (MCU) und 0x19 (VCU). Welches Register welche Baugruppe ist, muss am Roller noch bestätigt werden.</p>
+    </div>
+
+    <div class="card">
+      <h2 id="fwLibHead">Firmware-Bibliothek · Max G3 / ZT3 Pro / F3 Pro (MCU / VCU / BLE)</h2>
+      <p class="hint" id="fwLibIntro">Alle MCU-, VCU- und BLE-Pakete für das gewählte Modell (Max G3, ZT3 Pro oder F3 Pro). Tippe ein Paket an: VEXAR lädt es direkt in der App, prüft SHA-256 und flasht es. Kein Download, kein Datei-Auswählen.</p>
+      <div id="fwTypeList" class="typelist"></div>
+      <div class="row" id="fwLibBackRow" hidden>
+        <button class="btn ghost" type="button" id="fwLibBack" data-i18n="fw.type.back">‹ Typen</button>
+        <span class="hint inline" id="fwLibTypeName"></span>
+      </div>
+      <div class="libfilters" id="fwLibFilters" hidden>
+        <button class="chipbtn on" type="button" data-libfilter="ALL" data-i18n="fw.lib.all">Alle</button>
+        <button class="chipbtn" type="button" data-libfilter="MCU">MCU</button>
+        <button class="chipbtn" type="button" data-libfilter="VCU">VCU</button>
+        <button class="chipbtn" type="button" data-libfilter="BLE">BLE</button>
+      </div>
+      <div id="fwLibrary" class="liblist" hidden></div>
+      <p class="hint"><span data-i18n="fw.libSrc">Quelle: get.cfw.sh/api/catalog · Stand</span> <b id="fwLibTerms">–</b></p>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="blec.title">Custom BLE für Max G3 (eigene BLE-Datei)</h2>
+      <p class="hint" data-i18n="blec.intro">Eigene oder angepasste BLE-/Display-Firmware nur für den Max G3. Die Datei bleibt auf dem Handy. VEXAR prüft lokal: ZIP mit info.json und FIRM.bin, info.json (Typ BLE, Modell nur g3, Board g3_BLE), MD5, RAW4TFT-Header, Größe und MD5 der Nutzdaten. F3 Pro und ZT3 Pro sind gesperrt. Kein Upload.</p>
+      <div class="warn"><b data-i18n="flash.riskTag">Experimentell:</b> <span data-i18n="blec.warn">Nicht im Firmware-Katalog und nicht von Segway geprüft. Falsche Datei, falscher Roller, Abbruch oder leerer Akku können das Display-/BLE-Modul zerstören. Nur eigener Max G3 mit entsperrtem BLE-Modul. Der Flash nutzt denselben BLE-Weg wie die Bibliothek (IAP v2, BLE High-Density) und ist nicht an einem echten Max G3 getestet.</span></div>
+      <div class="row">
+        <label class="field-inline"><span data-i18n="blec.file">Custom-BLE-Datei wählen (ZIP)</span><input type="file" id="bleCustomFile" accept=".zip"></label>
+      </div>
+      <p class="hint" data-i18n="blec.after">Nach der Prüfung erscheinen Ergebnis und Warnhinweise unten im Abschnitt „Eigene Firmware-Datei“. Dort bestätigst du die drei Häkchen und startest den Flash.</p>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="fw.import">Eigene Firmware-Datei (optional)</h2>
+      <div class="row">
+        <label class="field-inline"><span data-i18n="fw.file">Datei wählen (ZIP oder BIN von get.cfw.sh)</span><input type="file" id="fwFile" accept=".bin,.dat,.hex,.zip,.elf,.img"></label>
+      </div>
+      <p class="hint" data-i18n="fw.importNote">Die Datei bleibt auf dem Handy. VEXAR prüft lokal: ZIP-Aufbau, info.json, MD5 und SHA-256 gegen alle 69 MCU-, VCU- und BLE-Pakete für Max G3, ZT3 Pro und F3 Pro aus dem Firmware-Katalog. Kein Upload. SHFW-Pakete werden erkannt, aber hier nicht geflasht.</p>
+      <dl class="facts" id="fwFileFacts" hidden></dl>
+      <ul class="checklist" id="fwFileChecks"></ul>
+      <div id="flashGate" hidden>
+        <div class="warn"><b data-i18n="flash.riskTag">Experimentell:</b> <span data-i18n="flash.risk">Der Flash-Ablauf (IAP v2, NinebotTEA/XTEA, BLE High-Density) ist aus öffentlichen Referenzen und der SHU-Modellkonfiguration übernommen und wurde nicht an einem echten Max G3, ZT3 Pro oder F3 Pro getestet. Nur eigene Geräte, nur bereits entsperrte Controller. Falsche Datei, falsches Board, Abbruch oder leerer Akku können MCU, VCU oder BLE-Modul zerstören.</span></div>
+        <div class="gatelist">
+          <label class="checkline"><input type="checkbox" id="flashChkRisk"><span data-i18n="flash.chkRisk">Mir ist klar: experimentell, nicht am echten Roller getestet, Brick-Risiko.</span></label>
+          <label class="checkline"><input type="checkbox" id="flashChkUnlocked"><span data-i18n="flash.chkUnlocked">Der Controller ist bereits entsperrt. Ein erster Unlock ist hier nicht möglich.</span></label>
+          <label class="checkline"><input type="checkbox" id="flashChkPower"><span data-i18n="flash.chkPower">Akku ist voll genug, Handy bleibt in der Nähe, Segway-App ist geschlossen, Bildschirm bleibt an.</span></label>
+        </div>
+        <div id="flashMcuKeyWrap" hidden style="margin-top:12px">
+          <label class="field-inline"><span data-i18n="flash.mcuKeyLabel">MCU-Schlüssel des Rollers (16 Zeichen oder 32 Hex, optional)</span><input type="text" id="flashMcuKey" maxlength="40" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="16 Zeichen / 32 Hex"></label>
+          <p class="hint" data-i18n="flash.mcuKeyHint">Nur nötig, wenn der MCU noch werkseitig gesperrt ist: Dann lehnt der Bootloader den Standardschlüssel mit ACK 7 ab. „Schlüssel vom Roller lesen“ liest Register 0xF0 des MCU über BLE (22 Byte: 16 Byte Schlüssel + 6 Byte Rest) – derselbe Lesevorgang wie in OpenX3. Bleibt das leer, versucht der Knopf automatisch weitere Längen auf Register 0xF0 (16, 32, 6 Byte) und 22 Byte erneut – nur lesend, ohne Garantie. Alternativ 16 Zeichen oder 32 Hex eintragen (z. B. aus KeyDB oder ST-Link-Backup). Leer = Standardschlüssel. Der Schlüssel bleibt nur im Speicher. Bei gesperrtem Controller (MCU ab 1.5.7) sperrt der Roller das Register oft – dann hilft nur Unlock-Zugang oder ST-Link.</p>
+          <div class="row" style="margin-top:8px">
+            <button class="btn ghost" type="button" id="btnReadMcuKey" data-i18n="flash.readKeyBtn">Schlüssel vom Roller lesen (BLE)</button>
+            <button class="btn ghost" type="button" id="btnReadMcuKeyRopFlash" data-i18n="flash.readMcuRopBtn">MCU 1.6.0: Schlüssel per ROP lesen</button>
+            <span class="hint inline" id="flashMcuKeyState" hidden></span>
+          </div>
+        </div>
+        <div id="flashVcuKeyWrap" hidden style="margin-top:12px">
+          <label class="field-inline"><span data-i18n="flash.vcuKeyLabel">VCU-Schlüssel des Rollers (16 Zeichen, 32 Hex oder 22 Zeichen, optional)</span><input type="text" id="flashVcuKey" maxlength="40" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="16 Zeichen / 32 Hex / 22 Zeichen"></label>
+          <p class="hint" data-i18n="flash.vcuKeyHint">Nur nötig, wenn der VCU mit einem Geräteschlüssel gesperrt ist. „VCU-Schlüssel lesen“ liest den Schlüssel per ROP (wie N-SAK) für G3 VCU 1.6.2–1.6.4 und F3 VCU 1.6.4. Für MCU 1.6.0 liest „MCU 1.6.0: Schlüssel per ROP lesen“ den XTEA-Schlüssel. Alternativ 16 Zeichen, 32 Hex oder 22 Zeichen (16 Byte TEA + 6 Byte Rest) eintragen. Leer = Standardschlüssel. Der Schlüssel bleibt nur im Speicher. Der ROP-Leseweg kann den Controller neu starten und ist nicht am echten Roller getestet.</p>
+          <div class="row" style="margin-top:8px">
+            <button class="btn ghost" type="button" id="btnReadVcuKeyFlash" data-i18n="flash.readVcuKeyBtn">VCU-Schlüssel lesen (ROP)</button>
+            <span class="hint inline" id="flashVcuKeyState" hidden></span>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="btnFwFlash" disabled data-i18n="fw.flash">Firmware flashen</button>
+        <button class="btn ghost" type="button" id="btnExportFlashFile" disabled data-i18n="flash.exportBtn">Verschlüsselte Flash-Datei erzeugen</button>
+        <span class="hint inline" id="fwFlashState">–</span>
+      </div>
+      <p class="hint" id="fwExportState"></p>
+      <div class="fbar" id="fwProgressWrap"><i id="fwProgress"></i></div>
+      <p class="hint" id="fwProgressTxt"></p>
+    </div>
+
+    <div class="card" hidden>
+      <h2 data-i18n="fw.historyFiles">Analysierte Dateien</h2>
+      <ul class="checklist" id="fwFileList"></ul>
+    </div>
+
+    <div class="card" hidden>
+      <h2 data-i18n="fw.history">Versionshistorie</h2>
+      <ul class="checklist" id="fwHistory"></ul>
+    </div>
+
+    <div class="card" hidden>
+      <h2 data-i18n="fw.safe">Sichere Wiederherstellung</h2>
+      <ul class="checklist">
+        <li><span data-i18n="fw.flashRow">Firmware-Flash für MCU, VCU und BLE (Max G3, ZT3 Pro, F3 Pro) nur mit Dateien aus der Firmware-Bibliothek (SHA-256-geprüft), nur entsperrte Controller. SHFW wird hier nicht geflasht.</span><b class="badge assumed" data-i18n="badge.exp">Experimentell</b></li>
+        <li class="ok"><span data-i18n="fw.recover1">Roller neu starten, Segway-App öffnen, originales Update von Segway installieren.</span><b data-i18n="badge.rec">Empfohlen</b></li>
+        <li class="ok"><span data-i18n="fw.recover2">Vor jeder Änderung alte Werte notieren (Diagnose-Tab, Register-Konsole).</span><b data-i18n="badge.rec">Empfohlen</b></li>
+      </ul>
+      <p class="hint" data-i18n="fw.reason">Der Flash ist für die SHA-256-geprüften Dateien aus der Firmware-Bibliothek freigeschaltet (MCU, VCU und BLE; SHFW wird hier nicht geflasht) für Max G3, ZT3 Pro und F3 Pro und nicht an einem echten Roller getestet. Das Board muss zur laufenden Version passen (G3 VCU 2.x: EXT_FLASH; F3 VCU höchstens 61312 Byte). Abbruch, leerer Akku oder falsche Datei können Steuergeräte unbrauchbar machen. Der erste Unlock eines gesperrten Controllers geht damit nicht – dafür braucht es ST-Link oder einen Unlock-Zugang. Das Original-Update über die Segway-App bleibt der sicherste Weg zurück.</p>
+    </div>
+  </section>
+
+  <!-- ============ MCU / VCU ============ -->
+  <section class="page" id="page-chips">
+    <div class="grid2">
+      <div class="card chipcard">
+        <span class="kicker">MCU</span>
+        <h2 data-i18n="chips.mcu">Motorsteuerung</h2>
+        <div class="bigval" id="mcuVer">–</div>
+        <p class="hint" data-i18n="chips.reg18">Register 0x18 · Version im Klartext</p>
+        <p class="hint" id="mcuState">–</p>
+      </div>
+      <div class="card chipcard">
+        <span class="kicker">VCU</span>
+        <h2 data-i18n="chips.vcu">Fahrzeugsteuerung</h2>
+        <div class="bigval" id="vcuVer">–</div>
+        <p class="hint" data-i18n="chips.reg19">Register 0x19 · Version im Klartext</p>
+        <p class="hint" id="vcuState">–</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="chips.compat">Kompatibilität</h2>
+      <p class="hint" data-i18n="chips.managerNote">MCU, VCU und BLE: Flash nur im Firmware-Tab mit Dateien aus der Firmware-Bibliothek (SHA-256-geprüft), nur entsperrte Controller, experimentell. Die Web-App liest Versionen und prüft Board und Cipher gegen die laufende Version.</p>
+    </div>
+  </section>
+
+  <!-- ============ RIDE MODES ============ -->
+  <section class="page" id="page-modes">
+    <div class="card">
+      <h2 data-i18n="modes.title">Fahrmodi</h2>
+      <p class="hint" data-i18n="modes.intro">Tippe einen Modus an. Die App schreibt ihn auf den Roller und liest ihn danach zurück.</p>
+      <div class="modelist" id="modeList"></div>
+      <p class="hint" id="modeHint"></p>
+    </div>
+  </section>
+
+  <!-- ============ LIGHTS ============ -->
+  <section class="page" id="page-lights">
+    <div class="card">
+      <h2 data-i18n="lights.title">Lichtsteuerung</h2>
+      <div class="lightrow">
+        <label class="checkline"><input type="checkbox" id="lightFront" disabled><span data-i18n="lights.front">Vorderlicht</span></label>
+        <b class="badge no" data-i18n="badge.unsup">Nicht unterstützt</b>
+      </div>
+      <div class="lightrow">
+        <label class="checkline"><input type="checkbox" id="lightTail"><span data-i18n="lights.tail">Rücklicht an</span></label>
+        <b class="badge g3" data-i18n="badge.g3unv">Max G3 · unbestätigt</b>
+      </div>
+      <div class="lightrow">
+        <span data-i18n="lights.brake">Bremslicht-Verhalten</span>
+        <b class="badge no" data-i18n="badge.unsup">Nicht unterstützt</b>
+      </div>
+      <div class="lightrow">
+        <span data-i18n="lights.indicators">Blinker</span>
+        <b class="badge no" data-i18n="badge.unsup">Nicht unterstützt</b>
+      </div>
+      <div class="lightrow">
+        <span data-i18n="lights.auto">Automatisches Licht</span>
+        <b class="badge no" data-i18n="badge.unsup">Nicht unterstützt</b>
+      </div>
+      <button class="btn primary wide" id="btnApplyLights" disabled data-i18n="lights.apply">Rücklicht schreiben und prüfen</button>
+      <p class="hint" id="lightHint"></p>
+      <p class="hint" data-i18n="ro.lights">Nur-Lese-Version: Licht wird angezeigt, nicht geschaltet.</p>
+    </div>
+  </section>
+
+  <!-- ============ DIAGNOSE ============ -->
+  <section class="page" id="page-diag">
+    <div class="card">
+      <h2 data-i18n="diag.title">Fahrzeugdiagnose</h2>
+      <div class="row">
+        <button class="btn primary" id="btnDiagRead" disabled data-i18n="diag.read">Alles auslesen</button>
+        <span class="hint inline" id="diagStatus">–</span>
+      </div>
+      <div class="qbar">
+        <div><span data-i18n="diag.err">Fehlercode</span><b id="diagErr">–</b></div>
+        <div><span data-i18n="diag.errText">Bedeutung</span><b id="diagErrText">–</b></div>
+        <div><span data-i18n="diag.batt">Akku</span><b id="diagBatt">–</b></div>
+        <div><span data-i18n="diag.temp">Temperatur</span><b id="diagTemp">–</b></div>
+        <div><span data-i18n="diag.motor">Motor</span><b id="diagMotor">–</b></div>
+        <div><span data-i18n="diag.ctrl">Controller</span><b id="diagCtrl">–</b></div>
+        <div><span data-i18n="diag.fw">Firmware</span><b id="diagFw">–</b></div>
+        <div><span data-i18n="diag.svc">Dienst</span><b id="diagSvc">–</b></div>
+        <div><span data-i18n="diag.rtt">Antwortzeit</span><b id="diagRtt">–</b></div>
+        <div><span data-i18n="diag.fail">Bluetooth-Fehler</span><b id="diagFail">0</b></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="diag.log">Fehlerprotokoll</h2>
+      <ul class="checklist" id="errLog"></ul>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="diag.checksTitle">Prüfpunkte</h2>
+      <ul class="checklist" id="diagChecks"></ul>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="diag.report">Diagnosebericht</h2>
+      <div class="row">
+        <button class="btn primary" id="btnDiagReport" data-i18n="diag.reportBtn">Bericht erzeugen</button>
+        <button class="btn ghost" id="btnDiagExport" data-i18n="diag.export">Exportieren</button>
+      </div>
+      <pre class="log" id="diagReport"></pre>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="diag.histTitle">Verbindungshistorie</h2>
+      <ul class="checklist" id="connHist"></ul>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="bd.title">Bluetooth-Diagnose</h2>
+      <dl class="facts">
+        <div><dt data-i18n="bt.dev.name">Name</dt><dd id="bdName">–</dd></div>
+        <div><dt data-i18n="bd.id">Geräte-ID</dt><dd id="bdId">–</dd></div>
+        <div><dt data-i18n="bt.dev.svc">Dienst</dt><dd id="bdSvc">–</dd></div>
+        <div><dt data-i18n="bd.state">Verbindung</dt><dd id="bdState">–</dd></div>
+        <div><dt data-i18n="bd.pair">Pairing</dt><dd id="bdPair">–</dd></div>
+        <div><dt data-i18n="bt.q.rtt">Antwortzeit</dt><dd id="bdRtt">–</dd></div>
+        <div><dt data-i18n="bd.frames">Empfangene Frames</dt><dd id="bdFrames">0</dd></div>
+        <div><dt data-i18n="bd.lastRx">Letzter Datenempfang</dt><dd id="bdLastRx">–</dd></div>
+        <div><dt data-i18n="diag.fail">Bluetooth-Fehler</dt><dd id="bdErr">0</dd></div>
+      </dl>
+      <h2 style="margin-top:16px" data-i18n="bd.checks">Funktionsprüfung</h2>
+      <ul class="checklist" id="bdChecks"></ul>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="bd.log">Bluetooth-Protokoll</h2>
+      <pre class="log" id="bdLog"></pre>
+    </div>
+  </section>
+
+  <!-- ============ GPS ============ -->
+  <section class="page" id="page-gps">
+    <div class="card nopad">
+      <div class="mapwrap" id="mapWrap">
+        <div class="maptiles" id="mapTiles"></div>
+        <canvas id="mapOverlay"></canvas>
+        <div class="mapctl">
+          <button id="mapZoomIn">+</button>
+          <button id="mapZoomOut">−</button>
+          <button id="mapCenter" data-i18n="gps.center">Ort</button>
+        </div>
+        <div class="mapbadge" id="mapBadge" data-i18n="gps.nogps">GPS nicht aktiv</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="gps.title">GPS-Tracking</h2>
+      <div class="row">
+        <button class="btn primary" id="btnGeo" data-i18n="gps.start">GPS starten</button>
+        <button class="btn ghost" id="btnTripStart" disabled data-i18n="gps.tripStart">Fahrt aufzeichnen</button>
+        <button class="btn ghost" id="btnTripStop" disabled data-i18n="gps.tripStop">Fahrt speichern</button>
+      </div>
+      <div class="qbar">
+        <div><span data-i18n="gps.dist">Strecke</span><b id="gDist">0.00</b></div>
+        <div><span data-i18n="gps.speed">GPS-Tempo</span><b id="gSpeed">–</b></div>
+        <div><span data-i18n="gps.avg">Durchschnitt</span><b id="gAvg">–</b></div>
+        <div><span data-i18n="gps.max">Höchsttempo</span><b id="gMax">–</b></div>
+        <div><span data-i18n="gps.time">Dauer</span><b id="gTime">00:00</b></div>
+        <div><span data-i18n="gps.acc">Genauigkeit</span><b id="gAcc">–</b></div>
+      </div>
+      <p class="hint" id="gpsHint" data-i18n="gps.note">Der Ort bleibt auf deinem Handy. Die Karte kommt von OpenStreetMap und braucht Internet.</p>
+    </div>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section class="page" id="page-stats">
+    <div class="card">
+      <h2 data-i18n="stats.title">Fahrstatistik</h2>
+      <div class="qbar">
+        <div><span data-i18n="stats.today">Heute</span><b id="sDayKm">0.00 km</b></div>
+        <div><span data-i18n="stats.avg">Ø Tempo</span><b id="sAvg">–</b></div>
+        <div><span data-i18n="stats.max">Höchsttempo</span><b id="sMax">–</b></div>
+        <div><span data-i18n="stats.time">Fahrzeit</span><b id="sTime">00:00</b></div>
+        <div><span data-i18n="stats.trips">Fahrten</span><b id="sTrips">0</b></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span data-i18n="stats.list">Gespeicherte Fahrten</span> <button class="link" id="btnClearTrips" data-i18n="stats.clear">alle löschen</button></h2>
+      <ul class="triplist" id="tripList"></ul>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section class="page" id="page-settings">
+    <div class="card">
+      <h2 data-i18n="set.title">Einstellungen</h2>
+      <label class="field-inline"><span data-i18n="set.lang">Sprache</span>
+        <select id="setLang">
+          <option value="de">Deutsch</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <p class="hint" data-i18n="set.unit">Einheit: km/h und km.</p>
+      <div class="row">
+        <button class="btn ghost" id="btnResetData" data-i18n="set.reset">Lokale Daten löschen</button>
+      </div>
+      <p class="hint" id="setStorage"></p>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="page" id="page-about">
+    <div class="card">
+      <span class="kicker">VEXAR</span>
+      <h2 data-i18n="about.title">Über VEXAR</h2>
+      <p class="hint" data-i18n="about.text">Eigenes Werkzeug für Segway-Roller. Kein Hersteller-Produkt. Bluetooth nach Web-Standard, Krypto für den Max G3 in reinem JavaScript. Tuning bleibt Nur-Lese. BLE-Unlock (Region/Seriennummer) und Firmware-Flash für Max G3, ZT3 Pro und F3 Pro (MCU, VCU, BLE) sind experimentell und nicht am echten Roller getestet.</p>
+      <ul class="checklist">
+        <li class="ok"><span data-i18n="about.l1">Echte Bluetooth-LE-Verbindung mit Web Bluetooth</span></li>
+        <li class="no"><span data-i18n="about.l2">iPhone: Web Bluetooth läuft nur im Browser Bluefy. Der Home-Bildschirm-Starter (PWA) hat auf iOS kein Bluetooth.</span></li>
+        <li class="no"><span data-i18n="about.l3">ZT3 Pro und F3 Pro nutzen den X3-Klartext-Rahmen (VCU 0x16; Daten aus der SHU-Modellkonfiguration). Lesen geht; Schreiben nur über die zwei Ausnahmen Firmware-Flash und BLE-Unlock. E3 bleibt ein Leseversuch.</span></li>
+        <li class="ok"><span data-i18n="about.l4">Firmware-Flash (MCU, VCU, BLE) für Max G3, ZT3 Pro und F3 Pro nur mit Dateien aus der Firmware-Bibliothek (SHA-256-geprüft), nur entsperrte Controller, experimentell. BLE-Unlock (Region/Seriennummer) wie in N-SAK, Laufbursche sw-unlock und SHU – ebenfalls experimentell, kein Firmware-Unlock.</span></li>
+      </ul>
+      <p class="hint" data-i18n="about.src">Quellen: ninebot-docs, get.cfw.sh (Katalog), öffentliche G3-Doku (Encryption2), IAP-v2- und NinebotTEA-Referenzen (Ninebot-Max-G3-Firmware-Flasher, NinebotTEA, N-SAK) für MCU-, VCU- und BLE-Flash; N-SAK-Web-App und Laufbursche sw-unlock für den BLE-Unlock (Region/Seriennummer). Register ohne Quelle sind als „angenommen“ markiert.</p>
+    </div>
+  </section>
+
+  <!-- ============ CFW (Hydra-Design) ============ -->
+  <section class="page hydra" id="page-cfw">
+    <h1 class="h-title">CFW</h1>
+    <div class="h-tabs" role="tablist" aria-label="CFW">
+      <button type="button" data-htab="flash" class="on">Flashen</button>
+      <button type="button" data-htab="src">Firmware</button>
+    </div>
+    <div class="h-pane" data-hpane="flash">
+      <div class="h-blk">
+        <h2>Aus dem Builder</h2>
+        <div class="h-row">
+          <div class="rl"><b>Gebautes Image</b><small>Steuergerät (VCU). Im Stand, Akku über 40 %.</small></div>
+          <div class="rc"><button class="btn primary" id="btnCfwPageVcu">Image flashen</button></div>
+        </div>
+        <div class="h-row">
+          <div class="rl"><b>Gebautes Image</b><small>Motorregler (MCU). Im Stand, Akku über 40 %.</small></div>
+          <div class="rc"><button class="btn primary" id="btnCfwPageMcu">Image flashen</button></div>
+        </div>
+        <div class="h-row">
+          <div class="rl"><b>Fortschritt</b><small id="cfwPageStatus">–</small></div>
+          <div class="rc"><div class="fbar" id="cfwPageBar" hidden><i id="cfwPageProgress"></i></div></div>
+        </div>
+        <p class="h-note">Die Images sind in VEXAR nicht am echten Roller getestet. Nur eigene Geräte, nur Privatgelände. Baue zuerst im Builder ein Image.</p>
+      </div>
+    </div>
+    <div class="h-pane" data-hpane="src" hidden>
+      <div class="h-blk">
+        <h2>Firmware</h2>
+        <div class="h-row">
+          <div class="rl"><b>Firmware-Bibliothek</b><small>Offizielle Dateien lesen, prüfen und flashen.</small></div>
+          <div class="rc"><button class="btn" data-page="firmware">Öffnen</button></div>
+        </div>
+        <div class="h-row">
+          <div class="rl"><b>Builder</b><small>Geänderte Images aus offiziellen Basen bauen.</small></div>
+          <div class="rc"><button class="btn" data-page="builder">Öffnen</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BUILDER (Hydra-Design, Aufbau wie Hydra) ============ -->
+  <section class="page hydra" id="page-builder">
+    <h1 class="h-title">Builder</h1>
+    <div class="bw-conn" id="bwConnHint" hidden><span>Nicht verbunden · Bauen geht trotzdem</span><button type="button" class="btn small" id="bwConnect">Verbinden</button></div>
+    <p class="h-lead"><i>//</i>Hardware wählen → Werte einstellen → bauen. Geflasht wird im CFW-Tab.</p>
+
+    <div class="h-blk bw-card">
+      <h2>Hardware</h2>
+      <div class="bw-layout">
+        <div class="bw-wheel" id="builder-targets" role="radiogroup" aria-label="Firmware-Einheit wählen">
+          <div class="bw-ring" aria-hidden="true"></div>
+          <button type="button" class="bw-opt bw-vcu active" data-builder-target="vcu" role="radio" aria-checked="true" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".8"/><path d="M9 2.5v3.5M15 2.5v3.5M9 18v3.5M15 18v3.5M2.5 9h3.5M2.5 15h3.5M18 9h3.5M18 15h3.5"/></svg><b>VCU</b><small>Steuergerät</small></button>
+          <button type="button" class="bw-opt bw-mcu" data-builder-target="mcu" role="radio" aria-checked="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9 18 18M6 18l2.1-2.1M15.9 8.1 18 6"/></svg><b>MCU</b><small>Motorregler</small></button>
+          <button type="button" class="bw-opt bw-ble" data-builder-target="ble" role="radio" aria-checked="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M10 7.5l4 3-2 1.5V7l2 1.5-4 3"/></svg><b>BLE</b><small>Display</small></button>
+          <button type="button" class="bw-opt bw-bms" data-builder-target="bms" role="radio" aria-checked="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10.5v3"/><path d="M11.5 9l-2 3h3l-2 3"/></svg><b>BMS</b><small>Akku</small></button>
+          <div class="bw-hub" aria-hidden="true"><span id="bw-hub-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".8"/><path d="M9 2.5v3.5M15 2.5v3.5M9 18v3.5M15 18v3.5M2.5 9h3.5M2.5 15h3.5M18 9h3.5M18 15h3.5"/></svg></span><b id="bw-hub-name">VCU</b></div>
+        </div>
+        <div class="bw-side">
+          <div class="bw-model">
+            <label class="bw-model-l"><span>Fahrzeug</span>
+              <select id="cfwModel" aria-label="Fahrzeug-Modell">
+                <option value="g3">Segway Max G3</option>
+                <option value="f3">Segway F3 Pro</option>
+                <option value="zt3">Segway ZT3 Pro</option>
+              </select>
+            </label>
+          </div>
+          <p class="bw-desc" id="builder-target-hint">Steuergerät: Tempo und Patches aus einer offiziellen Basis bauen.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="h-blk" id="builder-werte">
+      <h2>Werte</h2>
+
+      <!-- VCU -->
+      <div id="builder-vcu-config">
+        <div class="h-row" id="builder-row-eco">
+          <div class="rl"><b>Eco Modus</b><small id="cfwVcuEcoHint">0–250 km/h · über 127 mit Tempo-Fix</small></div>
+          <div class="rc"><div class="sl"><input type="range" id="cfwVcuEco" min="0" max="250" value="16" aria-label="Eco Modus"><output id="cfwVcuEcoOut">16</output><em>km/h</em></div></div>
+        </div>
+        <div class="h-row" id="builder-row-drive">
+          <div class="rl"><b>Drive Modus</b><small id="cfwVcuDriveHint">0–250 km/h · über 127 mit Tempo-Fix</small></div>
+          <div class="rc"><div class="sl"><input type="range" id="cfwVcuDrive" min="0" max="250" value="25" aria-label="Drive Modus"><output id="cfwVcuDriveOut">25</output><em>km/h</em></div></div>
+        </div>
+        <div class="h-row" id="builder-row-sport">
+          <div class="rl"><b>Sport Modus</b><small id="cfwVcuSportHint">0–300 km/h · über 127 mit Tempo-Fix</small></div>
+          <div class="rc"><div class="sl"><input type="range" id="cfwVcuSport" min="0" max="300" value="32" aria-label="Sport Modus"><output id="cfwVcuSportOut">32</output><em>km/h</em></div></div>
+        </div>
+        <p class="h-note" id="cfwVcuF3Only" hidden>F3 Pro: Für den VCU-Builder gibt es keine Basis in der Bibliothek (Hydra braucht eine bestimmte F3-VCU-Datei). Der VCU-Builder ist für F3 Pro darum nicht verfügbar. Der MCU-Builder funktioniert mit der F3-Pro-MCU-Basis, und F3-Pro-VCU-Dateien flashst du in der Firmware-Bibliothek.</p>
+        <p class="h-note" id="cfwVcuZt3Only" hidden>ZT3 Pro: Auf den offiziellen VCU-Basen baut Hydra nur das Tempo (Eco / Drive / Sport, je 0–100 km/h). Licht-, Hupe-, Boost- und Tastencode-Patches gibt es dort nicht; die MCU-Optionen baust du im Bereich MCU.</p>
+
+        <div id="cfwVcuG3Only">
+          <div class="h-row" id="builder-row-split">
+            <div class="rl"><b>Leistung und Akkustrom</b><small>Eigene Werte je Modus</small></div>
+            <div class="rc"><label class="sw"><input type="checkbox" id="cfwVcuSplitOn" aria-label="Eigene Werte je Modus"><span></span></label></div>
+          </div>
+          <div id="cfwVcuSplitFields" hidden>
+            <div class="h-row" id="builder-row-split-p-eco">
+              <div class="rl"><b>Eco Leistung</b><small>10–250 · Werk 35</small></div>
+              <div class="rc"><div class="sl"><input type="range" id="cfwVcuSplitPE" min="10" max="250" value="35" aria-label="Eco Leistung"><output id="cfwVcuSplitPEOut">35</output><em>roh</em></div></div>
+            </div>
+            <div class="h-row" id="builder-row-split-a-eco">
+              <div class="rl"><b>Eco Akkustrom</b><small>5–127 A · Werk 13 A</small></div>
+              <div class="rc"><div class="sl"><input type="range" id="cfwVcuSplitAE" min="5" max="127" value="13" aria-label="Eco Akkustrom"><output id="cfwVcuSplitAEOut">13</output><em>A</em></div></div>
+            </div>
+            <div class="h-row" id="builder-row-split-p-drive">
+              <div class="rl"><b>Drive Leistung</b><small>10–250 · Werk 55</small></div>
+              <div class="rc"><div class="sl"><input type="range" id="cfwVcuSplitPD" min="10" max="250" value="55" aria-label="Drive Leistung"><output id="cfwVcuSplitPDOut">55</output><em>roh</em></div></div>
+            </div>
+            <div class="h-row" id="builder-row-split-a-drive">
+              <div class="rl"><b>Drive Akkustrom</b><small>5–127 A · Werk 17 A</small></div>
+              <div class="rc"><div class="sl"><input type="range" id="cfwVcuSplitAD" min="5" max="127" value="17" aria-label="Drive Akkustrom"><output id="cfwVcuSplitADOut">17</output><em>A</em></div></div>
+            </div>
+            <div class="h-row" id="builder-row-split-p-sport">
+              <div class="rl"><b>Sport Leistung</b><small>10–250 · Werk 100</small></div>
+              <div class="rc"><div class="sl"><input type="range" id="cfwVcuSplitPS" min="10" max="250" value="100" aria-label="Sport Leistung"><output id="cfwVcuSplitPSOut">100</output><em>roh</em></div></div>
+            </div>
+            <div class="h-row" id="builder-row-split-a-sport">
+              <div class="rl"><b>Sport Akkustrom</b><small>5–127 A · Werk 35 A</small></div>
+              <div class="rc"><div class="sl"><input type="range" id="cfwVcuSplitAS" min="5" max="127" value="35" aria-label="Sport Akkustrom"><output id="cfwVcuSplitASOut">35</output><em>A</em></div></div>
+            </div>
+          </div>
+          <div class="h-row" id="builder-row-akku-frei">
+            <div class="rl"><b>Akku-Klemme aus</b><small>Akku schaltet bei Überlast selbst ab</small></div>
+            <div class="rc"><label class="sw"><input type="checkbox" id="cfwVcuAkkuFrei" aria-label="Akku-Klemme aus"><span></span></label></div>
+          </div>
+          <div class="h-row" id="builder-row-soc-voll">
+            <div class="rl"><b>Volle Leistung bis leer</b><small>Kein Abregeln unter 30 %</small></div>
+            <div class="rc"><label class="sw"><input type="checkbox" id="cfwVcuSocVoll" aria-label="Volle Leistung bis leer"><span></span></label></div>
+          </div>
+          <div class="h-row" id="panel-version">
+            <div class="rl"><b>Gemeldete Firmware-Version</b><small>Optional, z. B. 1.6.2. Auf der Basis 1.6.6 nur 1.6.3–1.6.6.</small></div>
+            <div class="rc"><input type="text" id="spoof-version" class="bw-ver" maxlength="5" inputmode="decimal" placeholder="z. B. 1.6.2" aria-label="Gemeldete Firmware-Version"><button type="button" class="btn small" id="version-reset">Version leeren</button></div>
+          </div>
+          <div class="h-row" id="panel-lichthupe">
+            <div class="rl"><b>Lichthupe</b><small>Taste halten am Lenker · <span id="cfwVcuLhSum">Aus</span></small></div>
+            <div class="rc">
+              <select id="cfwVcuLh" hidden></select>
+              <div class="seg" id="bw-lh-key" role="group" aria-label="Lichthupe">
+                <button type="button" data-lh="0" class="active">Aus</button>
+                <button type="button" data-lh="1">M</button>
+                <button type="button" data-lh="2">Blinker L</button>
+                <button type="button" data-lh="3">Blinker R</button>
+                <button type="button" data-lh="4">Custom</button>
+              </div>
+            </div>
+          </div>
+          <div class="h-row" id="panel-lichthupe-rate">
+            <div class="rl"><b>Lichthupe-Takt</b><small>Blinken oder Dauerlicht</small></div>
+            <div class="rc">
+              <select id="cfwVcuLhRate" hidden></select>
+              <div class="seg" id="bw-lh-rate" role="group" aria-label="Lichthupe-Takt">
+                <button type="button" data-lhr="6">Schnell</button>
+                <button type="button" data-lhr="7" class="active">Normal</button>
+                <button type="button" data-lhr="8">Langsam</button>
+                <button type="button" data-lhr="9">Sehr langsam</button>
+                <button type="button" data-lhr="0">Dauer</button>
+              </div>
+            </div>
+          </div>
+          <div class="h-row" id="builder-row-lightshow">
+            <div class="rl"><b>Lightshow</b><small>Welle 15 s · beim Einschalten</small></div>
+            <div class="rc"><label class="sw"><input type="checkbox" id="cfwVcuLightshow" aria-label="Lightshow"><span></span></label></div>
+          </div>
+          <div class="h-row" id="builder-row-hupe">
+            <div class="rl"><b>Hupe</b><small>Custom halten · ersetzt die Lichthupe</small></div>
+            <div class="rc"><label class="sw"><input type="checkbox" id="cfwVcuHupe" aria-label="Hupe"><span></span></label></div>
+          </div>
+          <div class="h-row" id="panel-ruecklicht">
+            <div class="rl"><b>Rücklicht folgt Scheinwerfer</b><small><span id="cfwVcuRlSum">Standard</span></small></div>
+            <div class="rc"><label class="sw"><input type="checkbox" id="cfwVcuRl" aria-label="Rücklicht folgt Scheinwerfer"><span></span></label></div>
+          </div>
+          <div class="h-row" id="builder-row-pf">
+            <div class="rl"><b>Tuning per Tastencode</b><small>Standard und Tuning in einer Datei</small></div>
+            <div class="rc"><label class="sw"><input type="checkbox" id="cfwVcuPfOn" aria-label="Tuning per Tastencode mitbauen"><span></span></label></div>
+          </div>
+          <div id="blk-profile-fw" hidden>
+            <p class="h-note pf-lead">Standard und Tuning in einer VCU-Datei. Der Tastencode schaltet um.</p>
+            <div class="h-row pf-code-row">
+              <div class="rl"><b>Tastencode</b><small>Ohne Code bleibt Standard aktiv.</small></div>
+              <div class="rc pf-code">
+                <div class="cfw-pad pf-pad" role="group" aria-label="Tastencode eingeben">
+                  <button type="button" class="btn small cfw-pk cfw-pk-up" data-pf-key="5" title="Modus">↑</button>
+                  <button type="button" class="btn small cfw-pk cfw-pk-left" data-pf-key="6" title="Blinker links">←</button>
+                  <span class="cfw-pk-count" id="cfwVcuPfCount">0/10</span>
+                  <button type="button" class="btn small cfw-pk cfw-pk-right" data-pf-key="7" title="Blinker rechts">→</button>
+                  <button type="button" class="btn small cfw-pk cfw-pk-down" data-pf-key="4" title="Power">↓</button>
+                </div>
+                <div class="pf-code-side">
+                  <output class="pf-preview" id="cfwVcuPfPreview">noch kein Code</output>
+                  <small class="pf-legend">↑ Modus · ↓ Power · ← → Blinker</small>
+                  <div class="pf-code-actions"><button type="button" class="btn small" id="cfwVcuPfUndo">Rückgängig</button><button type="button" class="btn small" id="cfwVcuPfClear">Code löschen</button></div>
+                </div>
+              </div>
+            </div>
+            <div class="h-row" id="pf-panic-row">
+              <div class="rl"><b>Panik</b><small>Beendet das Tuning sofort: Custom doppeltippen.</small></div>
+              <div class="rc"><label class="sw"><input type="checkbox" id="cfwVcuPfPanic" aria-label="Panik: Custom doppeltippen"><span></span></label></div>
+            </div>
+            <div class="h-row">
+              <div class="rl"><b>Tempo je Profil</b><small>km/h, 1–250.</small></div>
+              <div class="rc">
+                <table class="pf-speeds">
+                  <thead><tr><th scope="col"></th><th scope="col">Standard</th><th scope="col">Tuning</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Eco</th><td><input type="number" inputmode="numeric" min="1" max="250" id="cfwVcuPfStdEco" value="15" aria-label="Standard Eco"></td><td><input type="number" inputmode="numeric" min="1" max="250" id="pf-tun-eco" value="16" aria-label="Tuning Eco"></td></tr>
+                    <tr><th scope="row">Drive</th><td><input type="number" inputmode="numeric" min="1" max="250" id="cfwVcuPfStdDrive" value="20" aria-label="Standard Drive"></td><td><input type="number" inputmode="numeric" min="1" max="250" id="pf-tun-drive" value="25" aria-label="Tuning Drive"></td></tr>
+                    <tr><th scope="row">Sport</th><td><input type="number" inputmode="numeric" min="1" max="250" id="cfwVcuPfStdSport" value="22" aria-label="Standard Sport"></td><td><input type="number" inputmode="numeric" min="1" max="300" id="pf-tun-sport" value="32" aria-label="Tuning Sport"></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="h-row">
+              <div class="rl"><b>Bauen</b><small>Baut die VCU mit Tastencode. Bei Ablehnung: Unlock im CFW-Tab.</small><small class="pf-status" id="cfwVcuPfStatus"></small></div>
+              <div class="rc"><button type="button" class="btn" id="cfwVcuPfDownload">Herunterladen</button><button type="button" class="btn" id="cfwVcuPfCheck">Code prüfen</button><button type="button" class="btn primary" id="cfwVcuPfFlash">Tastencode flashen</button></div>
+            </div>
+          </div>
+          <div class="h-row" id="builder-row-wb">
+            <div class="rl"><b>Werks-Boost</b><small>Wird mit der VCU geflasht</small></div>
+            <div class="rc"><label class="sw"><input type="checkbox" id="cfwVcuWbOn" aria-label="Werks-Boost"><span></span></label></div>
+          </div>
+          <div id="cfwVcuWbFields" hidden>
+            <div class="h-row" id="row-werksboost-a">
+              <div class="rl"><b>Werks-Boost Spitze</b><small>46–150 A</small></div>
+              <div class="rc"><div class="sl"><input type="range" id="cfwVcuWbA" min="46" max="150" step="1" value="80" aria-label="Werks-Boost Spitze"><output id="cfwVcuWbAOut">80</output><em>A</em></div></div>
+            </div>
+            <div class="h-row" id="row-werksboost-s">
+              <div class="rl"><b>Werks-Boost Dauer</b><small>1–120 s</small></div>
+              <div class="rc"><div class="sl"><input type="range" id="cfwVcuWbS" min="1" max="120" step="1" value="30" aria-label="Werks-Boost Dauer"><output id="cfwVcuWbSOut">30</output><em>s</em></div></div>
+            </div>
+            <div class="h-row" id="row-werksboost-v">
+              <div class="rl"><b>Werks-Boost Vorlauf</b><small>0,1–10 s</small></div>
+              <div class="rc"><div class="sl"><input type="range" id="cfwVcuWbV" min="0.1" max="10" step="0.1" value="2.5" aria-label="Werks-Boost Vorlauf"><output id="cfwVcuWbVOut">2,5</output><em>s</em></div></div>
+            </div>
+            <div class="h-row" id="row-werksboost-taste">
+              <div class="rl"><b>Werks-Boost Taste</b><small>Auslöser am Lenker</small></div>
+              <div class="rc"><select id="cfwVcuWbTaste" aria-label="Werks-Boost Taste"></select></div>
+            </div>
+            <div class="h-row" id="row-werksboost-fahrt">
+              <div class="rl"><b>Werks-Boost in der Fahrt</b><small>Custom-Taster halten</small></div>
+              <div class="rc"><label class="sw"><input type="checkbox" id="cfwVcuWbFahrt" aria-label="Werks-Boost in der Fahrt"><span></span></label></div>
+            </div>
+          </div>
+          <div class="h-row" id="builder-row-reset">
+            <div class="rl"><b>Reset-Werte = Tempo</b><small>Nach Neustart gelten die Tempi oben</small></div>
+            <div class="rc"><label class="sw"><input type="checkbox" id="cfwVcuResetTempo" aria-label="Reset-Werte = Tempo"><span></span></label></div>
+          </div>
+          <div class="h-row" id="builder-row-anfahr">
+            <div class="rl"><b>Anfahrtempo</b><small>0–5 km/h · leer = unverändert</small></div>
+            <div class="rc"><select id="cfwVcuAnfahr" aria-label="Anfahrtempo"><option value="">unverändert</option><option value="0">0 km/h</option><option value="1">1 km/h</option><option value="2">2 km/h</option><option value="3">3 km/h</option><option value="4">4 km/h</option><option value="5">5 km/h</option></select></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MCU -->
+      <div id="builder-mcu-config" hidden>
+        <div class="sub-section-title">Assistent</div>
+        <div class="h-fields">
+          <label class="field-inline"><span>Gefühl</span><select id="cfwWizFeel"><option value="chill">Sanft</option><option value="balanced" selected>Ausgewogen</option><option value="punch">Kräftig</option></select></label>
+          <label class="field-inline"><span>Reichweite zuerst</span><select id="cfwWizRange"><option value="no" selected>Nein</option><option value="yes">Ja</option></select></label>
+          <label class="field-inline"><span>Mehr Endtempo</span><select id="cfwWizSpeed"><option value="no" selected>Nein</option><option value="yes">Ja</option></select></label>
+        </div>
+        <div class="h-row">
+          <div class="rl"><b>Werte übernehmen</b><small id="cfwWizOut">Ausgewogen, ohne Extras: 115 A · Engage 28 · Scale 2300.</small></div>
+          <div class="rc"><button type="button" class="btn" id="btnCfwWizard">Übernehmen</button></div>
+        </div>
+        <div class="sub-section-title">Eigene Presets</div>
+        <div class="h-row" id="row-mcu-presets">
+          <div class="rl"><b>Eigene Presets</b><small>Werte merken und wieder laden.</small></div>
+          <div class="rc">
+            <select id="cfwMcuPresetList" aria-label="MCU-Preset"><option value="">– keine –</option></select>
+            <button type="button" class="btn small" id="cfwMcuPresetLoad">Preset laden</button>
+            <input type="text" id="cfwMcuPresetName" maxlength="24" placeholder="Name" aria-label="Preset-Name">
+            <button type="button" class="btn small" id="cfwMcuPresetSave">Preset speichern</button>
+            <button type="button" class="btn small" id="cfwMcuPresetDel">Preset löschen</button>
+          </div>
+        </div>
+        <div class="sub-section-title">Boost-Stärke</div>
+        <div class="h-row" id="row-boost-strength">
+          <div class="rl"><b>Boost-Stärke</b><small id="boost-strength-hint">Hebt die Motorleistung kurzzeitig an · wird mit der MCU geflasht</small></div>
+          <div class="rc"><div class="sl"><input type="range" id="cfwBoostLevel" min="0" max="60" step="1" value="30" aria-label="Boost-Stärke in Prozent"><output id="cfwBoostLevelOut">30</output><em>%</em></div><button type="button" class="btn small" id="btnBoostStrength">In MCU flashen</button></div>
+        </div>
+        <div class="sub-section-title">Motorparameter (MCU)</div>
+        <div class="h-row">
+          <div class="rl"><b>Firmware-Variante</b><small id="builder-mcu-flavor-desc">Standard: Strom und Feldschwächung (max., ab, Anstieg). Ultra Peak und DPC pow4 baut VEXAR nicht.</small></div>
+          <div class="rc"><div class="seg" id="builder-mcu-flavor" role="group" aria-label="MCU-Variante"><button type="button" class="active" data-bflavor="standard">Standard iqFW</button><button type="button" data-bflavor="ultra" disabled title="Ultra Peak wird von VEXAR nicht gebaut">Ultra Peak</button></div></div>
+        </div>
+        <div id="builder-mcu-iqfw">
+          <div class="h-row">
+            <div class="rl"><b>Feldschwächung (iqFW)</b><small>Werk 70 A · max. 200 A</small></div>
+            <div class="rc"><div class="sl"><input type="range" id="cfwCap" min="1" max="200" value="115" aria-label="Feldschwächung"><output id="cfwCapOut">115</output><em>A</em></div></div>
+          </div>
+          <div class="h-row">
+            <div class="rl"><b>Engage Ansprechschwelle</b><small>Werk 30</small></div>
+            <div class="rc"><div class="sl"><input type="range" id="cfwEngage" min="0" max="200" value="28" aria-label="Engage"><output id="cfwEngageOut">28</output><em>roh</em></div></div>
+          </div>
+          <div class="h-row">
+            <div class="rl"><b>Scale Skalierung</b><small>Werk 1638</small></div>
+            <div class="rc"><div class="sl"><input type="range" id="cfwScale" min="1" max="65535" value="2300" aria-label="Scale"><output id="cfwScaleOut">2300</output><em>roh</em></div></div>
+          </div>
+        </div>
+        <div class="h-row">
+          <div class="rl"><b>Radgröße mitbauen</b><small id="builder-tire-meta">Aus = Radkonstante der Basis bleibt unverändert.</small></div>
+          <div class="rc"><label class="sw"><input type="checkbox" id="cfwTireOn" aria-label="Radgröße ins Image schreiben"><span></span></label></div>
+        </div>
+        <div class="h-row" id="builder-row-tire" hidden>
+          <div class="rl"><b>Raddurchmesser</b><small>8,0–14,0″</small></div>
+          <div class="rc"><div class="sl"><input type="range" id="cfwTire" min="8" max="14" step="0.1" value="11" aria-label="Raddurchmesser"><output id="cfwTireOut">11.0</output><em>″</em></div></div>
+        </div>
+        <div class="h-row">
+          <div class="rl"><b>Gas ohne Verzögerung</b><small>Für Wheelies</small></div>
+          <div class="rc"><label class="sw"><input type="checkbox" id="cfwGasDirekt" aria-label="Gas ohne Verzögerung"><span></span></label></div>
+        </div>
+        <div class="h-row">
+          <div class="rl"><b>Gas-Schärfe</b><small>Voller Strom ab 10 / 5 / 2,5 / 1,25 km/h</small></div>
+          <div class="rc">
+            <select id="cfwSchaerfe" hidden></select>
+            <div class="seg" id="builder-mcu-gas-schaerfe" role="group" aria-label="Gas-Schärfe">
+              <button type="button" data-gs="0">Sanft</button>
+              <button type="button" data-gs="1" class="active">Werk</button>
+              <button type="button" data-gs="2">Scharf</button>
+              <button type="button" data-gs="3">Sehr scharf</button>
+            </div>
+          </div>
+        </div>
+        <div class="h-row">
+          <div class="rl"><b>Gas loslassen</b><small>Wie schnell der Schub endet</small></div>
+          <div class="rc">
+            <select id="cfwWeg" hidden></select>
+            <div class="seg" id="builder-mcu-gas-weg" role="group" aria-label="Gas loslassen">
+              <button type="button" data-gw="0" class="active">Werk</button>
+              <button type="button" data-gw="1">Schnell</button>
+              <button type="button" data-gw="2">Sehr schnell</button>
+            </div>
+          </div>
+        </div>
+        <div class="h-row" id="row-mcu-watts">
+          <div class="rl"><b>Leistung (Watt)</b><small><span id="cfwIqMeta">5520 W = 115 A (Werk)</span> · Wirkt beim Bauen.</small></div>
+          <div class="rc"><div class="sl"><input type="range" id="cfwIq" min="1920" max="8640" step="48" value="5520" aria-label="Leistung in Watt"><output id="cfwIqOut">5520</output><em>W</em></div></div>
+        </div>
+        <div class="h-row">
+          <div class="rl"><b>Leistung (iSense)</b><small>1550–4091, Werk 4091. Leer = unverändert.</small></div>
+          <div class="rc"><input id="cfwIsense" type="number" min="1550" max="4091" placeholder="Werk"></div>
+        </div>
+        <div class="h-row">
+          <div class="rl"><b>Hitze-Abregelung später</b><small>ab 105 °C statt 95 °C (Werk)</small></div>
+          <div class="rc"><label class="sw"><input type="checkbox" id="cfwHitze" aria-label="Hitze-Abregelung später"><span></span></label></div>
+        </div>
+        <div class="h-row">
+          <div class="rl"><b>Spannungs-Kappung später</b><small>ab 40 V statt 42 V</small></div>
+          <div class="rc"><label class="sw"><input type="checkbox" id="cfwSpannung" aria-label="Spannungs-Kappung später"><span></span></label></div>
+        </div>
+        <div class="h-row">
+          <div class="rl"><b>Motorbremse aus</b><small>Segeln statt Rekuperation</small></div>
+          <div class="rc"><label class="sw"><input type="checkbox" id="cfwMotorbremse" aria-label="Motorbremse aus"><span></span></label></div>
+        </div>
+      </div>
+
+      <!-- BLE / BMS -->
+      <div id="builder-ble-config" hidden>
+        <div class="sub-section-title">Display (BLE)</div>
+        <div class="h-row">
+          <div class="rl"><b>Kein BLE-Image</b><small>VEXAR baut kein Display-Image. BLE-Firmware flashst du in der Firmware-Bibliothek.</small></div>
+          <div class="rc"><button type="button" class="btn" data-page="firmware">Firmware-Bibliothek</button></div>
+        </div>
+      </div>
+      <div id="builder-bms-config" hidden>
+        <div class="sub-section-title">Akku (BMS)</div>
+        <div class="h-row">
+          <div class="rl"><b>Kein BMS-Image</b><small>Keine BMS-Basis in VEXAR. Ladegrenze im Tune-Tab.</small></div>
+          <div class="rc"><button type="button" class="btn" data-page="tuning">Ladegrenze in Tune</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="h-blk" id="builder-basis">
+      <h2 id="builder-base-heading">Basis &amp; Bauen</h2>
+      <div class="h-row" id="builder-base-row">
+        <div class="rl"><b id="builder-base-title">Basis-Firmware</b><small id="builder-base-source">Offizielle Datei aus der Firmware-Bibliothek.</small></div>
+        <div class="rc">
+          <select id="cfwVcuBase" class="bw-base" aria-label="VCU-Basis"></select>
+          <select id="cfwBase" class="bw-base" aria-label="MCU-Basis" hidden></select>
+        </div>
+      </div>
+
+      <div id="builder-vcu-actions">
+        <div class="h-row bld-actions" id="builder-row-build">
+          <div class="rl"><b>VCU-Image bauen</b><small id="builder-build-hint">Schreibt die drei Tempi und alle gewählten Patches.</small></div>
+          <div class="rc bld-btns"><button type="button" class="btn primary" id="btnCfwVcuBuild">Image bauen</button><button type="button" class="btn" id="btnCfwVcuFlash" disabled>VCU flashen</button></div>
+        </div>
+        <div class="fbar" id="cfwVcuFlashBar" hidden><i id="cfwVcuFlashProgress"></i></div>
+        <p class="h-note" id="cfwVcuStatus">–</p>
+        <details class="bld-rep" id="cfwVcuReportWrap" hidden>
+          <summary>Build-Bericht <span>aus dem Image zurückgelesen</span></summary>
+          <div class="tablewrap"><table class="table" id="cfwVcuReport"></table></div>
+        </details>
+      </div>
+
+      <div id="builder-mcu-actions" hidden>
+        <div class="h-row bld-actions" id="builder-row-build-mcu">
+          <div class="rl"><b>MCU-Image bauen</b><small id="builder-mcu-hint">Jede Stelle wird geprüft und zurückgelesen.</small></div>
+          <div class="rc bld-btns"><button type="button" class="btn primary" id="btnCfwBuild">Image bauen</button><button type="button" class="btn" id="btnCfwFlash" disabled>MCU flashen</button></div>
+        </div>
+        <div class="fbar" id="cfwFlashBar" hidden><i id="cfwFlashProgress"></i></div>
+        <p class="h-note" id="cfwStatus">–</p>
+        <details class="bld-rep" id="cfwReportCard" hidden>
+          <summary>Build-Bericht <span>aus dem Image zurückgelesen</span></summary>
+          <div class="tablewrap"><table class="table" id="cfwReport"></table></div>
+        </details>
+      </div>
+      <p class="h-note" id="builder-foot-note">Die Images sind in VEXAR nicht am echten Roller getestet. Nur eigene Geräte, nur Privatgelände. Beim Max G3 baut der MCU-Builder das Luft-Tempo über 127 km/h automatisch mit ein (Limit bis 300 km/h, am Roller nicht getestet).</p>
+    </div>
+  </section>
+
+  <!-- ============ MOTOR (Hydra-Design) ============ -->
+  <section class="page hydra" id="page-motor">
+    <h1 class="h-title">Motor</h1>
+    <p class="h-lead"><i>//</i>Echte Werte vom Roller und der Weg zum Motor-Image. Keine Schätzwerte.</p>
+    <div class="h-tabs" role="tablist" aria-label="Motor">
+      <button type="button" data-htab="live" class="on">Übersicht</button>
+      <button type="button" data-htab="fw">Firmware</button>
+    </div>
+    <div class="h-pane" data-hpane="live">
+      <div class="h-blk">
+        <h2>Live-Werte</h2>
+        <div class="h-row"><div class="rl"><b>Endgeschwindigkeit</b><small>Wert vom Roller</small></div><div class="rc"><span class="h-val"><span id="motSpeed">–</span><i>km/h</i></span></div></div>
+        <div class="h-row"><div class="rl"><b>Fahrmodus</b><small>Aktiver Modus</small></div><div class="rc"><span class="h-val"><span id="motMode">–</span></span></div></div>
+        <div class="h-row"><div class="rl"><b>Motortemperatur</b><small>Wert vom Roller</small></div><div class="rc"><span class="h-val"><span id="motTempMotor">–</span><i>°C</i></span></div></div>
+        <div class="h-row"><div class="rl"><b>Controller-Temperatur</b><small>Wert vom Roller</small></div><div class="rc"><span class="h-val"><span id="motTempCtrl">–</span><i>°C</i></span></div></div>
+        <div class="h-row"><div class="rl"><b>Akku</b><small>Ladestand</small></div><div class="rc"><span class="h-val"><span id="motBatt">–</span><i>%</i></span></div></div>
+        <div class="h-row"><div class="rl"><b>Batteriespannung</b><small>Wert vom Roller</small></div><div class="rc"><span class="h-val"><span id="motBattVolt">–</span><i>V</i></span></div></div>
+        <div class="h-row">
+          <div class="rl"><b>Dashboard</b><small>Alle Werte live ansehen.</small></div>
+          <div class="rc"><button class="btn primary" data-page="dashboard">Öffnen</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="h-pane" data-hpane="fw" hidden>
+      <div class="h-blk">
+        <h2>Regler</h2>
+        <div class="h-row"><div class="rl"><b>Motorsteuerung (MCU)</b><small>Offizielle Basis, Werte einstellen, Image bauen.</small></div><div class="rc"><button class="btn primary" data-page="builder">Builder öffnen</button></div></div>
+        <div class="h-row"><div class="rl"><b>Steuergerät (VCU)</b><small>Tempo und VCU-Patches bauen.</small></div><div class="rc"><button class="btn" data-page="builder">Builder öffnen</button></div></div>
+        <div class="h-row"><div class="rl"><b>Image flashen</b><small>Gebautes Image direkt flashen.</small></div><div class="rc"><button class="btn" data-page="cfw">CFW öffnen</button></div></div>
+        <div class="h-row"><div class="rl"><b>Firmware-Bibliothek</b><small>Offizielle MCU- und VCU-Dateien lesen und flashen.</small></div><div class="rc"><button class="btn" data-page="firmware">Öffnen</button></div></div>
+      </div>
+      <div class="h-blk">
+        <h2>Hinweis</h2>
+        <p class="h-note">Direkte Regler-Werte wie Strom, Feldschwächung, Gas oder Kennfeld lassen sich in VEXAR nicht live schreiben. Die Befehle dafür sind nicht belegt. Was funktioniert: MCU- und VCU-Image im Builder bauen und im CFW-Bereich flashen. Am echten Roller ist das nicht getestet.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span data-i18n="footer">VEXAR v1.6 · Tune für Max G3 (Tempo, Licht, Fahren, Akku, System) · MCU/VCU/BLE-Flash mit geprüften Firmware-Dateien · BLE-Unlock (Region/SN) experimentell · eigenes Werkzeug, kein Hersteller-Produkt.</span>
+  </footer>
+</main>
+
+<div class="flashfx" id="flashFx" hidden aria-live="polite">
+  <div class="ffx-card">
+    <div class="ffx-top"><span class="ffx-kicker">VEXAR · FLASH</span><span class="ffx-demo" id="flashFxDemo" hidden>DEMO</span></div>
+    <div class="ffx-title" id="flashFxTitle">Flash</div>
+    <div class="ffx-ringwrap">
+      <div class="ffx-ring" id="flashFxRing"></div>
+      <div class="ffx-ringin"><b id="flashFxPct">0</b><i>%</i><span id="flashFxSub">0 / 0</span></div>
+      <div class="ffx-mark" id="flashFxMark" aria-hidden="true"></div>
+    </div>
+    <div class="ffx-bar"><i id="flashFxBar"></i></div>
+    <p class="ffx-phase" id="flashFxPhase">Start …</p>
+    <p class="ffx-msg" id="flashFxMsg"></p>
+  </div>
+</div>
+
+<script src="g3crypto.js?v=28" defer></script>
+<script src="tea.js?v=28" defer></script>
+<script src="iap.js?v=28" defer></script>
+<script src="firmware-catalog.js?v=28" defer></script>
+<script src="flashpkg.js?v=28" defer></script>
+<script src="blecustom.js?v=1" defer></script>
+<script src="vcufw.js?v=1" defer></script>
+<script src="mcufw.js?v=1" defer></script>
+<script src="vcubuild.js?v=5" defer></script>
+<script src="models.js?v=29" defer></script>
+<script src="i18n.js?v=45" defer></script>
+<script src="bt.js?v=35" defer></script>
+<script src="app.js?v=63" defer></script>
+</body>
+</html>

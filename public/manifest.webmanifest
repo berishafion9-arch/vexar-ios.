@@ -1,0 +1,15 @@
+{
+  "name": "VEXAR — Scooter Control Suite",
+  "short_name": "VEXAR",
+  "description": "Bluetooth, Dashboard, Tuning, Diagnose und Fahrten für Segway-Roller.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050b08",
+  "theme_color": "#050b08",
+  "icons": [
+    { "src": "img/vexar-logo.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

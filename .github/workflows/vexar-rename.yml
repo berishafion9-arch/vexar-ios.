@@ -1,0 +1,62 @@
+name: VEXAR umbenennen und IPA bauen
+
+on:
+  push:
+    paths:
+      - '.github/workflows/vexar-rename.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rename-build:
+    name: In VEXAR umbenennen und IPA bauen
+    runs-on: macos-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Quellcode laden
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: In VEXAR umbenennen
+        run: |
+          set -euo pipefail
+          git config user.name "VEXAR"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git mv ios/X3Ride ios/VEXAR
+          git mv ios/X3Ride.xcodeproj ios/VEXAR.xcodeproj
+          git mv ios/VEXAR.xcodeproj/xcshareddata/xcschemes/X3Ride.xcscheme ios/VEXAR.xcodeproj/xcshareddata/xcschemes/VEXAR.xcscheme
+          git mv ios/VEXAR/X3RideApp.swift ios/VEXAR/VEXARApp.swift
+          rm -f .github/workflows/vexar-rename.yml
+          grep -rlE 'X3Ride|x3ride|X3 RIDE' ios .github/workflows/ios-build.yml | xargs sed -i '' -e 's/X3Ride/VEXAR/g' -e 's/x3ride/vexar/g' -e 's/X3 RIDE/VEXAR/g'
+          sed -i '' -e "s/'x3ride-setups'/'vexar-setups'/g" -e 's/x3ride-setups\.json/vexar-setups.json/g' public/app.js
+          sed -i '' -e 's/app\.js?v=63/app.js?v=64/' public/index.html
+          git add -A
+          git commit -m "App in VEXAR umbenennen und IPA bauen"
+          git push
+
+      - name: Swift kompilieren und IPA bauen
+        run: bash ios/build.sh
+
+      - name: IPA prüfen
+        run: |
+          test -f ios/build/VEXAR.ipa
+          ls -lh ios/build/VEXAR.ipa
+          unzip -tq ios/build/VEXAR.ipa
+          unzip -l ios/build/VEXAR.ipa > "$RUNNER_TEMP/ipa-liste.txt"
+          grep -q "Payload/VEXAR.app/VEXAR$" "$RUNNER_TEMP/ipa-liste.txt"
+          grep -q "Payload/VEXAR.app/Bridge.js$" "$RUNNER_TEMP/ipa-liste.txt"
+          grep -q "Payload/VEXAR.app/public/index.html$" "$RUNNER_TEMP/ipa-liste.txt"
+          grep -q "Payload/VEXAR.app/public/fw/" "$RUNNER_TEMP/ipa-liste.txt"
+          echo "IPA ist VEXAR.ipa mit VEXAR.app."
+
+      - name: IPA als Download bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: VEXAR-ipa
+          path: ios/build/VEXAR.ipa
+          if-no-files-found: error
+          retention-days: 30

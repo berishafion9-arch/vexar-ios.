@@ -1,0 +1,78 @@
+name: Projekt hochladen und IPA bauen
+
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-repo.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-and-build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - name: Quellcode laden
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Projekt-ZIP laden und entpacken
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/proj.zip" "https://e-tune-5b0klt-preview.freebuff.site/VEXAR-projekt.zip"
+          unzip -q "$RUNNER_TEMP/proj.zip" -d "$RUNNER_TEMP/proj"
+          test -f "$RUNNER_TEMP/proj/ios/build.sh"
+          test -f "$RUNNER_TEMP/proj/public/index.html"
+          test -f "$RUNNER_TEMP/proj/.github/workflows/ios-build.yml"
+
+      - name: Repo-Struktur korrigieren und hochladen
+        run: |
+          set -euo pipefail
+          shopt -s dotglob
+          for f in *; do
+            case "$f" in
+              .git|.github) ;;
+              *) rm -rf -- "$f" ;;
+            esac
+          done
+          cp -R "$RUNNER_TEMP/proj/ios" .
+          cp -R "$RUNNER_TEMP/proj/public" .
+          cp -R "$RUNNER_TEMP/proj/.github/." .github/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Projektstruktur korrigiert: ios, public und Workflow" || echo "keine Aenderungen"
+          git push origin HEAD:main
+
+      - name: Struktur pruefen
+        run: |
+          test -f ios/build.sh
+          test -f public/index.html
+          test -f .github/workflows/ios-build.yml
+          echo "Ordner ok"
+
+      - name: Swift kompilieren und IPA bauen
+        run: bash ios/build.sh
+
+      - name: IPA pruefen
+        run: |
+          test -f ios/build/X3Ride.ipa
+          ls -lh ios/build/X3Ride.ipa
+          unzip -tq ios/build/X3Ride.ipa
+          unzip -l ios/build/X3Ride.ipa > "$RUNNER_TEMP/ipa-liste.txt"
+          grep -q "Payload/X3Ride.app/X3Ride$" "$RUNNER_TEMP/ipa-liste.txt"
+          grep -q "Payload/X3Ride.app/Bridge.js$" "$RUNNER_TEMP/ipa-liste.txt"
+          grep -q "Payload/X3Ride.app/public/index.html$" "$RUNNER_TEMP/ipa-liste.txt"
+          grep -q "Payload/X3Ride.app/public/fw/" "$RUNNER_TEMP/ipa-liste.txt"
+          echo "IPA enthaelt App, Bridge.js, Web-App und Firmware-Bibliothek."
+
+      - name: IPA als Download bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: X3Ride-ipa
+          path: ios/build/X3Ride.ipa
+          if-no-files-found: error
+          retention-days: 30

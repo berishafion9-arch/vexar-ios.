@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>de</string>
+	<key>CFBundleDisplayName</key>
+	<string>VEXAR</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>UILaunchScreen</key>
+	<dict/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>UIUserInterfaceStyle</key>
+	<string>Dark</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>VEXAR verbindet sich per Bluetooth mit deinem Segway-Roller (Max G3, ZT3 Pro, F3 Pro), um Daten zu lesen und Firmware zu übertragen.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>VEXAR verbindet sich per Bluetooth mit deinem Segway-Roller, um Daten zu lesen und Firmware zu übertragen.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>VEXAR nutzt deinen Standort für Karte und Fahrtaufzeichnung. Der Ort bleibt auf dem iPhone.</string>
+</dict>
+</plist>

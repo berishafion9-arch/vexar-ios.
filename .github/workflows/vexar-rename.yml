@@ -21,21 +21,30 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: In VEXAR umbenennen
+      - name: Quelldateien umbenennen
         run: |
           set -euo pipefail
-          git config user.name "VEXAR"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git mv ios/X3Ride ios/VEXAR
           git mv ios/X3Ride.xcodeproj ios/VEXAR.xcodeproj
           git mv ios/VEXAR.xcodeproj/xcshareddata/xcschemes/X3Ride.xcscheme ios/VEXAR.xcodeproj/xcshareddata/xcschemes/VEXAR.xcscheme
           git mv ios/VEXAR/X3RideApp.swift ios/VEXAR/VEXARApp.swift
-          rm -f .github/workflows/vexar-rename.yml
-          grep -rlE 'X3Ride|x3ride|X3 RIDE' ios .github/workflows/ios-build.yml | xargs sed -i '' -e 's/X3Ride/VEXAR/g' -e 's/x3ride/vexar/g' -e 's/X3 RIDE/VEXAR/g'
+
+      - name: Texte in ios und public ersetzen
+        run: |
+          set -euo pipefail
+          grep -rlE 'X3Ride|x3ride|X3 RIDE' ios | xargs sed -i '' -e 's/X3Ride/VEXAR/g' -e 's/x3ride/vexar/g' -e 's/X3 RIDE/VEXAR/g'
           sed -i '' -e "s/'x3ride-setups'/'vexar-setups'/g" -e 's/x3ride-setups\.json/vexar-setups.json/g' public/app.js
           sed -i '' -e 's/app\.js?v=63/app.js?v=64/' public/index.html
-          git add -A
-          git commit -m "App in VEXAR umbenennen und IPA bauen"
+          ! grep -rnE 'X3Ride|x3ride|X3 RIDE' ios
+
+      - name: Commit und Push
+        run: |
+          set -euo pipefail
+          git config user.name "VEXAR"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ios public
+          git status --short
+          git commit -m "App in VEXAR umbenennen"
           git push
 
       - name: Swift kompilieren und IPA bauen
@@ -43,6 +52,7 @@ jobs:
 
       - name: IPA prüfen
         run: |
+          set -euo pipefail
           test -f ios/build/VEXAR.ipa
           ls -lh ios/build/VEXAR.ipa
           unzip -tq ios/build/VEXAR.ipa

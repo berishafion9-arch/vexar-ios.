@@ -1,0 +1,55 @@
+name: iOS-App bauen (X3Ride.ipa)
+
+# Baut die iOS-Hülle aus ios/ auf einem macOS-Runner von GitHub.
+# Die fertige X3Ride.ipa liegt danach als Download (Artifact) bereit.
+# Kein Mac nötig.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ios/**'
+      - 'public/**'
+      - '.github/workflows/ios-build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-ipa:
+    name: X3Ride.ipa bauen (macOS, ohne Signatur)
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Quellcode laden
+        uses: actions/checkout@v4
+
+      - name: Xcode und Swift anzeigen
+        run: |
+          xcodebuild -version
+          xcode-select -p
+          swift --version
+
+      - name: Swift kompilieren und IPA bauen
+        run: bash ios/build.sh
+
+      - name: IPA prüfen
+        run: |
+          test -f ios/build/X3Ride.ipa
+          ls -lh ios/build/X3Ride.ipa
+          unzip -tq ios/build/X3Ride.ipa
+          unzip -l ios/build/X3Ride.ipa > "$RUNNER_TEMP/ipa-liste.txt"
+          grep -q "Payload/X3Ride.app/X3Ride$" "$RUNNER_TEMP/ipa-liste.txt"
+          grep -q "Payload/X3Ride.app/Bridge.js$" "$RUNNER_TEMP/ipa-liste.txt"
+          grep -q "Payload/X3Ride.app/public/index.html$" "$RUNNER_TEMP/ipa-liste.txt"
+          grep -q "Payload/X3Ride.app/public/fw/" "$RUNNER_TEMP/ipa-liste.txt"
+          echo "IPA enthält App, Bridge.js, Web-App und Firmware-Bibliothek."
+
+      - name: IPA als Download bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: X3Ride-ipa
+          path: ios/build/X3Ride.ipa
+          if-no-files-found: error
+          retention-days: 30
